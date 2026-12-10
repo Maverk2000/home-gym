@@ -1245,7 +1245,7 @@ function camposPerfil(p){return ` <div class="grid2"><label class="field"><span>
  <label class="field"><span>Lesiones o limitaciones (ej.: rodilla, espalda, hombro)</span><input name="limites" value="${esc(p.limites||'')}"></label>
 `}
 function vYo(){const el=$('#v-yo');if(!el)return;const p=S.perfiles.find(x=>x.id===yo)||{};const nuevo=!p.id;
- el.innerHTML=`<div class="head"><h2>${nuevo?'Crear mi perfil':'Mi perfil'}</h2></div>${nuevo?'<div class="note">Con tu edad y objetivo la app arma tu rutina. Después creas un PIN de 4 números para entrar.</div>':''}<form class="card" id="pfyo">${camposPerfil(p)}<button class="big" type="submit">${nuevo?'Crear mi perfil':'Guardar cambios'}</button><button type="button" data-go="hoy" style="width:100%;margin-top:8px">Cancelar</button></form>`}
+ el.innerHTML=`<div class="head"><h2>${nuevo?'Crear mi perfil':'Mi perfil'}</h2></div>${nuevo?'<div class="note">Con tu edad y objetivo la app arma tu rutina. Después creas un PIN de 4 números para entrar.</div>':''}<form class="card" id="pfyo">${camposPerfil(p)}<button class="big" type="submit">${nuevo?'Crear mi perfil':'Guardar cambios'}</button><button type="button" data-go="hoy" style="width:100%;margin-top:8px">Cancelar</button></form>${nuevo?'':famUI(p)}`}
 function vFam(){
  const el=$('#v-fam'),p=edit?S.perfiles.find(x=>x.id===edit)||{}:{},form=edit||famAdd;
  const fila=x=>{const ss=S.sesiones.filter(s=>s.perfilId===x.id),u=ss.length?Math.max(...ss.map(s=>s.ts)):0,dd=u?Math.floor((Date.now()-u)/864e5):null;
@@ -1255,7 +1255,6 @@ function vFam(){
  el.innerHTML=`<h2 class="ttl">Personas</h2>
  <div class="note small">Aquí aparecen todas las personas que usan Home Gym <b>en este celular</b>. Quien olvide su PIN: toca <b>Resetear PIN</b> y al entrar crea uno nuevo.</div>
  <div class="perss">${S.perfiles.map(fila).join('')||'<div class="empty">Aún no hay personas.</div>'}</div>
- ${famUI()}
  ${form?`<form class="card" id="pf"><h3 style="font-size:22px">${edit?'Editar a '+esc(p.nombre):'Agregar persona'}</h3>${edit?'':'<p class="small" style="margin:0">Para quien no tiene celular propio (por ejemplo, los niños). Al entrar responderá su cuestionario.</p>'}
 ${camposPerfil(p)}
  <button class="big" type="submit">${edit?'Guardar cambios':'Agregar'}</button><button type="button" id="cancel" style="width:100%;margin-top:8px">Cancelar</button></form>`:`<button data-famadd="1" style="width:100%;margin-top:12px">+ Agregar persona sin celular</button>`}
@@ -1740,24 +1739,28 @@ function cant(id,porc){const u=(INGM[id]||[])[3];if(!u)return '';const v=porc*u[
 /* Composición familiar (se edita en Personas) */
 const ROL={mama:['Mamá','m'],papa:['Papá','h'],hijo:['Hijo','h'],hija:['Hija','m'],abuela:['Abuela','m'],abuelo:['Abuelo','h'],otra:['Otra mujer','m'],otro:['Otro hombre','h']};
 const FAMDEF=[{id:'f1',rol:'mama',edad:48},{id:'f2',rol:'papa',edad:48},{id:'f3',rol:'hijo',edad:20},{id:'f4',rol:'hijo',edad:16},{id:'f5',rol:'hijo',edad:12}];
-function famGet(){const F=ls.get('ent-familia',null);return Array.isArray(F)&&F.length?F:FAMDEF.map(x=>({...x}))}
-function famComp(){const F=famGet(),n={},tot={};F.forEach(x=>tot[x.rol]=(tot[x.rol]||0)+1);
+function famGet(p){if(!p)return [];if(Array.isArray(p.familia))return p.familia.map(x=>({...x}));
+ if(p.id===yo){const L=ls.get('ent-familia',null);if(Array.isArray(L)&&L.length)return L;if(admin||pinCfg.admin)return FAMDEF.map(x=>({...x}))}return []}
+function famComp(p=perfil()){const F=famGet(p),n={},tot={};F.forEach(x=>tot[x.rol]=(tot[x.rol]||0)+1);
  return F.map(x=>{const R=ROL[x.rol]||ROL.otro;n[x.rol]=(n[x.rol]||0)+1;return {id:'g-'+x.id,nombre:R[0]+(tot[x.rol]>1?' '+n[x.rol]:''),edad:+x.edad||30,sexo:R[1],medidas:x.peso?[{f:'2000-01-01',peso:+x.peso}]:[]}})}
-function comModo(){const m=ls.get('ent-comen-modo','fam');return m==='yo'&&perfil()?'yo':m==='pers'||m==='reg'?'pers':'fam'}
+function comModoK(){const p=perfil();return 'ent-comen-modo'+(p?'-'+p.id:'')}
+function comModo(){const m=ls.get(comModoK(),null)||ls.get('ent-comen-modo','fam');return m==='yo'&&perfil()?'yo':m==='pers'||m==='reg'?'pers':'fam'}
 function comPool(){const m=comModo();return m==='yo'?[perfil()]:m==='fam'?famComp():S.perfiles.filter(x=>+x.edad>=3)}
 function comKey(){return 'ent-comen'}
 function comensales(){const m=comModo();if(m!=='pers')return comPool();const sel=ls.get('ent-comen',null),P=comPool();return sel?P.filter(x=>sel.includes(x.id)):P}
 function comUI(){const m=comModo(),p=perfil();return `<div class="seg seg3m" role="group" aria-label="Para quién cocinas" style="margin-top:10px">${[p&&['yo','Solo '+(p.id===yo?'yo':p.nombre)],['fam','Familia'],['pers','Personalizar']].filter(Boolean).map(([k,t])=>`<button data-rmodo="${k}" aria-pressed="${m===k}">${esc(t)}</button>`).join('')}</div>
- ${m==='yo'?`<p class="small" style="margin:8px 0 12px">Porciones calculadas para ${esc(p.nombre)}, según su edad, peso y objetivo.</p>`:m==='fam'?`<p class="small" style="margin:8px 0 12px">${famComp().map(x=>esc(x.nombre)+' ('+x.edad+')').join(' · ')}${admin?' <button class="lnk small" data-go="fam" style="font-size:13px">✏️ Cambiar</button>':''}</p>`:`<div class="rcom"><span class="small">Comen:</span>${comPool().map(x=>`<button class="rch" data-rcom="${esc(x.id)}" aria-pressed="${comensales().some(c=>c.id===x.id)}">${esc(x.nombre)}</button>`).join('')}</div>`}`}
-function famUI(){const F=famGet();return `<div class="card fzc"><h3 style="margin:0 0 4px">👨‍👩‍👧‍👦 Composición familiar</h3><p class="small" style="margin:0 0 10px">Con esto se arman el menú de la semana y las cantidades de las recetas (opción <b>Familia</b> en Dieta). El peso es opcional y afina las porciones.</p>
+ ${m==='yo'?`<p class="small" style="margin:8px 0 12px">Porciones calculadas para ${esc(p.nombre)}, según su edad, peso y objetivo.</p>`:m==='fam'?(()=>{const F=famComp(),mio=p&&p.id===yo,ed=mio?' <button class="lnk small" data-go="yo" style="font-size:13px">✏️ Cambiar</button>':'';return F.length?`<p class="small" style="margin:8px 0 12px">Familia de ${esc(p.nombre)}: ${F.map(x=>esc(x.nombre)+' ('+x.edad+')').join(' · ')}${ed}</p>`:`<div class="al" style="margin:8px 0 12px"><span class="ali" aria-hidden="true">👨‍👩‍👧‍👦</span><span class="alt">${mio?'Aún no configuras tu familia. Hazlo en <b>Mi perfil</b> y el menú se arma para todos.':esc(p?p.nombre:'Esta persona')+' aún no configura su familia (lo hace desde su perfil).'}</span>${mio?'<button class="small" data-go="yo">Configurar</button>':''}</div>`})():`<div class="rcom"><span class="small">Comen:</span>${comPool().map(x=>`<button class="rch" data-rcom="${esc(x.id)}" aria-pressed="${comensales().some(c=>c.id===x.id)}">${esc(x.nombre)}</button>`).join('')}</div>`}`}
+function famUI(p){const F=famGet(p);return `<div class="card fzc" data-fzp="${esc(p.id)}"><h3 style="margin:0 0 4px">👨‍👩‍👧‍👦 Composición familiar</h3><p class="small" style="margin:0 0 10px">Con esto se arman el menú de la semana y las cantidades de las recetas (opción <b>Familia</b> en Dieta). El peso es opcional y afina las porciones.</p>
  <div class="fzr fzh small"><span>Quién</span><span>Edad</span><span>Peso kg</span><span></span></div>
- ${F.map((x,i)=>`<div class="fzr"><select data-fz="rol" data-i="${i}" aria-label="Quién">${Object.entries(ROL).map(([k,v])=>`<option value="${k}"${x.rol===k?' selected':''}>${v[0]}</option>`).join('')}</select><input type="number" inputmode="numeric" min="1" max="110" data-fz="edad" data-i="${i}" value="${esc(x.edad||'')}" aria-label="Edad"><input type="number" inputmode="decimal" min="10" max="250" step="0.1" data-fz="peso" data-i="${i}" value="${esc(x.peso||'')}" placeholder="—" aria-label="Peso en kilos (opcional)"><button type="button" class="small" data-fzdel="${i}" aria-label="Quitar"${F.length<2?' disabled':''}>✕</button></div>`).join('')}
- <button type="button" class="small" data-fzadd="1" style="margin-top:8px">+ Agregar integrante</button></div>`}
-document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.fz)return;const F=famGet(),i=+t.dataset.i,k=t.dataset.fz;if(!F[i])return;
+ ${F.map((x,i)=>`<div class="fzr"><select data-fz="rol" data-i="${i}" aria-label="Quién">${Object.entries(ROL).map(([k,v])=>`<option value="${k}"${x.rol===k?' selected':''}>${v[0]}</option>`).join('')}</select><input type="number" inputmode="numeric" min="1" max="110" data-fz="edad" data-i="${i}" value="${esc(x.edad||'')}" aria-label="Edad"><input type="number" inputmode="decimal" min="10" max="250" step="0.1" data-fz="peso" data-i="${i}" value="${esc(x.peso||'')}" placeholder="—" aria-label="Peso en kilos (opcional)"><button type="button" class="small" data-fzdel="${i}" aria-label="Quitar">✕</button></div>`).join('')}
+ ${F.length?'':'<p class="small">Agrega a cada persona que come en tu casa (tú incluido).</p>'}<button type="button" class="small" data-fzadd="1" style="margin-top:8px">+ Agregar integrante</button><p class="small" style="margin:8px 0 0">Es solo tuya: cada usuario configura su propia familia.</p></div>`}
+const famDe=el=>{const c=el.closest('.fzc');return c&&S.perfiles.find(x=>x.id===c.dataset.fzp)};
+function famSet(p,F){p.familia=F;put('perfiles',p)}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.fz)return;const p=famDe(t);if(!p)return;const F=famGet(p),i=+t.dataset.i,k=t.dataset.fz;if(!F[i])return;
  if(k==='rol')F[i].rol=ROL[t.value]?t.value:'otro';else{const v=parseFloat(String(t.value).replace(',','.'));F[i][k]=k==='edad'?(v>=1&&v<=110?Math.round(v):F[i].edad):(v>=10&&v<=250?Math.round(v*10)/10:null)}
- ls.set('ent-familia',F);vFam()});
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fzadd],[data-fzdel]');if(!b)return;const F=famGet();
- if(b.dataset.fzadd)F.push({id:Date.now().toString(36),rol:'hijo',edad:10});else if(F.length>1)F.splice(+b.dataset.fzdel,1);ls.set('ent-familia',F);vFam()});
+ famSet(p,F)});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fzadd],[data-fzdel]');if(!b)return;const p=famDe(b);if(!p)return;const F=famGet(p);
+ if(b.dataset.fzadd)F.push({id:Date.now().toString(36),rol:'hijo',edad:10});else F.splice(+b.dataset.fzdel,1);famSet(p,F)});
 function vRefri(el){const s=new Set(ls.get('ent-refri',[])),C=comensales(),N=C.length;
  const est=REC.map(r=>{const falt=r[5].filter(q=>!tiene(q,s));return {r,falt}}).filter(x=>rFil==='todas'||x.r[3].includes(rFil));
  const ya=est.filter(x=>!x.falt.length),f1=est.filter(x=>x.falt.length===1),f2=est.filter(x=>x.falt.length===2);
@@ -1836,7 +1839,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button,input[t
  if(d.dtab){dTab=d.dtab;rAbre=null;return vDieta()}
  if(d.ring){const s=new Set(ls.get('ent-refri',[]));s.has(d.ring)?s.delete(d.ring):s.add(d.ring);ls.set('ent-refri',[...s]);refriEdit=true;return vDieta()}
  if(d.rlimp){ls.set('ent-refri',[]);return vDieta()}
- if(d.rmodo){ls.set('ent-comen-modo',d.rmodo);return vDieta()}
+ if(d.rmodo){ls.set(comModoK(),d.rmodo);return vDieta()}
  if(d.sabre){sAbre=sAbre===d.sabre?null:d.sabre;return vDieta()}
  if(d.sotro){ls.set('ent-sem-seed',(Math.random()*1e9)|0);sAbre=null;return vDieta()}
  if(d.scomp){const L=semCompras(semMenu(),comensales());compAdd(L);b.textContent='✓ Agregado a Compras ('+L.length+')';b.disabled=true;return}
