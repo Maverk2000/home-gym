@@ -140,9 +140,9 @@ body.ses-on{overflow:hidden}.sesv{z-index:55;padding:0 16px 24px}.sesv .svtop{di
 </style>
 <header class="top">
   <div class="wrap">
-    <div class="row"><h1>HOME GYM</h1><button id="mas" class="mas" aria-label="Menú: cambiar persona y administrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="row hrow"><button id="mas" class="mas" aria-label="Menú: cambiar persona, opciones y administrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>HOME GYM</h1></div>
     <div class="row hola"><span id="hola"></span><span id="sync">Conectando…</span></div>
-    <div class="chips" id="chips"></div>
+    <div class="chips" id="chips" hidden></div>
   </div>
 </header>
 
@@ -301,6 +301,12 @@ nav.tabs button[aria-current=page]{color:var(--red)}
 .barfig{position:relative;height:150px;margin:8px 0}.barfig svg{position:absolute;inset:0;width:100%;height:100%}
 .buy li{margin:8px 0}
 .chk{flex-direction:row!important;align-items:center;gap:10px}.chk input{width:24px;min-height:24px;flex:none}
+
+.top .hrow{justify-content:flex-start;gap:12px}.top .mas{border:0;background:rgba(255,255,255,.16);border-radius:12px}.top .mas svg{width:24px;height:24px}
+.top .hola{margin-top:8px;font-size:16px;align-items:center}.top #hola{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.top #sync{font-size:12px;opacity:.8;white-space:nowrap}.adm.volv{border:0;color:#fff;min-height:28px;cursor:pointer}
+.sbox{left:0;right:auto;top:0;bottom:0;width:min(330px,86vw);max-height:none;margin:0;border-radius:0 22px 22px 0;padding:calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));overflow:auto;animation:drw .2s ease-out}.sbox .grab{display:none}
+@keyframes drw{from{transform:translateX(-100%)}to{transform:none}}@media (prefers-reduced-motion:reduce){.sbox{animation:none}}
+.wmetas{display:flex;flex-direction:column;gap:10px}.wmetas>b{color:var(--mut);letter-spacing:.5px}.wsem2{text-align:center}.wid{gap:10px}
 </style>
 
 <script>
@@ -620,9 +626,8 @@ const perfil=()=>S.perfiles.find(p=>p.id===cur)||null;
 function chips(){
  if(!admin&&yo&&S.perfiles.some(x=>x.id===yo))cur=yo;
  if(!perfil()&&S.perfiles.length)cur=(S.perfiles.find(x=>x.id===yo)||S.perfiles[0]).id;
- const me=S.perfiles.find(x=>x.id===cur);$('#hola').innerHTML=me?`Hola, <b>${esc(me.nombre)}</b>${admin?' · <span class="adm">Administrador</span>':''}`:(admin?'<span class="adm">Administrador</span>':'');
- $('#chips').innerHTML=admin?S.perfiles.map(p=>`<button class="chip" data-p="${esc(p.id)}" aria-pressed="${p.id===cur}">${esc(p.nombre)}</button>`).join(''):'';
- $('#chips').hidden=!admin||!S.perfiles.length;
+ const me=S.perfiles.find(x=>x.id===cur);$('#hola').innerHTML=me?`<b>${esc(me.nombre)}</b>${admin?' <span class="adm">Admin</span>':''}${me.id!==yo&&yo?' <button class="adm volv" data-p="'+esc(yo)+'">Volver a mí</button>':''}`:(admin?'<span class="adm">Admin</span>':'');
+ $('#chips').innerHTML='';$('#chips').hidden=true;
 }
 const OBJM={jaula:'entrenar en la jaula con barra, discos y pesas. La <b>Rutina Base tonifica</b> y da la base (pesos moderados, 12 repeticiones); cuando cumples la meta puedes pasar a la <b>Rutina Avanzada para ganar músculo</b>.',casa:'tonificar y mejorar la resistencia con un circuito de 15 minutos usando solo tu cuerpo, sin equipo y en cualquier lugar.',reto:'28 días de calistenia militar sin equipo, a tu ritmo, con pruebas de máximo de flexiones los días 7, 15 y 28 y <b>una meta según tu edad</b>.',zona:'trabajar el músculo que elegiste con una mini rutina de 3 ejercicios, como extra.'};
 let draft=null,modo='jaula',modoPid=null,retoSel=null;
@@ -675,7 +680,7 @@ function vHoy(){
  const calMin=Math.round((calTot(calSeq(p,'cal',null))+60)/60),min=Math.round(draft.items.reduce((t,it)=>t+it.sets.length*(40+descSeg(it)),0)/60)+calMin;
  const rc=racha(p),m=meta(p),tm=tipoMeta(p),mc=modo!=='jaula'?{t:'Objetivo',v:modo==='casa'?'Tonificar':'Un músculo',s:'extra a tu rutina'}:tm==='nino'?{t:'Aprendiendo',v:m.n+' sesiones',s:'técnica primero'}:p.etapa==='B'?{t:'Tu rutina',v:'Avanzada',s:nomB(p)}:tm==='toni'?{t:'Tonificar',v:m.n+' sesiones',s:'el peso sube solo'}:{t:'Próxima meta',v:m.cumple?'¡Lista! ✓':Math.min(m.n,metaN(p))+' de '+metaN(p),s:'para la rutina Avanzada'};
  const otras=[modo!=='jaula'&&['jaula','🏋️','Mi rutina',nomRp(p,proxRutina(p)).replace(/^Rutina /,'')],modo!=='casa'&&['casa','🏠','Sin equipo','15 min'],['reto','🎖️','Prueba militar',p.reto?'Día '+Math.min(28,((p.reto.hechos||[]).length+1))+' de 28':'28 días'],modo!=='zona'&&['zona','🎯','Un músculo','10 min']].filter(Boolean).slice(0,3);
- el.innerHTML=`${widget(p,modo)}${avisoResp(p)}${cur!==yo&&admin?`<div class="note">Estás viendo la rutina de <b>${esc(p.nombre)}</b> como administrador.</div>`:''}
+ const [wid,wmet]=widget(p,modo);el.innerHTML=`${wid}${avisoResp(p)}${cur!==yo&&admin?`<div class="note row2"><span>Estás viendo a <b>${esc(p.nombre)}</b> como administrador.</span>${yo?`<button class="small" data-p="${esc(yo)}">Volver a mí</button>`:''}</div>`:''}
  ${modo==='jaula'&&p.etapa!=='B'&&m.cumple&&['musc','mayor'].includes(tm)?cartaMeta(p):''}
  <div class="hero${hechoHoy&&!av?' listo':''}"><span class="hk">${hechoHoy&&!av?'YA ENTRENASTE HOY ✓':'TU ENTRENAMIENTO DE HOY'}</span>
   <div class="hr">${thumb(draft.items[0].id)}<div><b class="hn">${tit}</b><span>${n} ejercicios · ~${min} min</span></div></div>
@@ -687,6 +692,7 @@ function vHoy(){
   <div class="hlinks"><button class="lnk" data-lista="1" aria-expanded="${verLista}">${verLista?'Ocultar la lista':'Ver la lista de ejercicios'}</button>${modo==='zona'?'<button class="lnk" data-v="mus">Cambiar músculo</button>':''}${modo==='jaula'&&p.etapa==='B'&&r!=='A'?`<button class="lnk" id="swap">Cambiar a ${r==='B1'?'Día 2':'Día 1'}</button>`:''}</div>
  </div>
  ${verLista?`<div class="lista">${listaHtml(p)}</div>`:''}
+ ${wmet}
  <div class="mini"><div><span class="small">Racha</span><b>${rc?'🔥 '+rc+(rc===1?' semana':' semanas'):'¡Empieza hoy!'}</b><span class="small">${rc?'seguidas entrenando':'tu primera semana'}</span></div><div><span class="small">${mc.t}</span><b>${mc.v}</b><span class="small">${mc.s}</span></div></div>
  <details class="tips plan"><summary>Tu plan y consejos</summary><p class="small" style="margin:0 0 6px"><span class="tag">${tagEdad(p)}${p.tipo==='cali'&&modo==='jaula'?' · Solo calistenia':''}</span> Objetivo: ${objCorto(p,modo)}</p><p class="small">${objLargo(p,modo)}</p>${modo==='jaula'?franja(p,cy,hechas,dias,modo)+(P&&P.cambios.length?'<p class="small"><b>Ajustado por sus limitaciones:</b> '+esc(P.cambios.join(', '))+'</p>':'')+cartaTramo(p)+`<p>${CONSEJO[g]}</p>`:`<p>${modo==='zona'?'<b>Mini rutina por músculo.</b> Deja 48 horas antes de volver a trabajar el mismo músculo, y úsala como extra o para los días con poco tiempo.':'<b>Circuito:</b> haz los ejercicios uno tras otro y descansa 1 minuto al final de cada vuelta. Las series son las vueltas.'}</p>`}</details>
  <h3 class="sec">¿Otra cosa hoy?</h3><div class="otras">${otras.map(([k,ic,t,sb])=>`<button data-modo="${k}"><span class="oi">${ic}</span><b>${t}</b><span class="small">${sb}</span></button>`).join('')}</div>`;
@@ -1080,7 +1086,7 @@ function chCurva(id,p,M,sx){const svg=$('#'+id);if(!svg)return;const pts=M.filte
 
 /* ---------- Pesi: el compañero motivador ---------- */
 function pesiSVG(animo){const boca=animo==='triste'?'<path d="M50 74q10-6 20 0" />':animo==='fiesta'?'<path d="M47 68q13 16 26 0z" fill="#3a1110"/>':'<path d="M48 69q12 12 24 0" />';
- const cejas=animo==='triste'?'<path d="M44 52l10 3M76 52l-10 3"/>':'';
+ const cejas=animo==='triste'?'<path d="M41 55l12-5M79 55l-12-5"/>':'';
  return `<svg class="pesi ${animo}" viewBox="0 0 120 120" aria-hidden="true"><path d="M38 40a22 22 0 0 1 44 0" fill="none" stroke="#3a3f48" stroke-width="10" stroke-linecap="round"/><ellipse cx="60" cy="74" rx="38" ry="36" fill="#e8433a"/><ellipse cx="48" cy="58" rx="10" ry="6" fill="#ff8a80" opacity=".6"/><circle cx="48" cy="62" r="6" fill="#fff"/><circle cx="72" cy="62" r="6" fill="#fff"/><circle cx="49" cy="63" r="3" fill="#1b1e24"/><circle cx="73" cy="63" r="3" fill="#1b1e24"/><g fill="none" stroke="#3a1110" stroke-width="3" stroke-linecap="round">${boca}${cejas}</g>${animo==='fiesta'?'<g class="conf"><rect x="8" y="20" width="6" height="6" fill="#e0a100"/><rect x="104" y="30" width="6" height="6" fill="#6b97ff"/><rect x="14" y="70" width="5" height="5" fill="#1f9d55"/><rect x="100" y="84" width="5" height="5" fill="#e0a100"/></g>':''}</svg>`}
 function widget(p,modo){const ss=S.sesiones.filter(s=>s.perfilId===p.id),dias=+p.dias||3,lu=lunes(Date.now()),sem=ss.filter(s=>lunes(s.ts)===lu),hechas=new Set(sem.map(s=>s.fecha)).size,hoyF=hoy();
  const hoyOk=ss.some(s=>s.fecha===hoyF),ult=ss.length?Math.max(...ss.map(s=>s.ts)):0,sin=ult?Math.floor((Date.now()-ult)/864e5):null,dow=(new Date().getDay()+6)%7,quedan=7-dow,faltan=Math.max(0,dias-hechas),rc=racha(p);
@@ -1093,15 +1099,16 @@ function widget(p,modo){const ss=S.sesiones.filter(s=>s.perfilId===p.id),dias=+p
  else msg=`¡Hoy toca! Te ${faltan===1?'falta <b>1 entrenamiento</b>':'faltan <b>'+faltan+' entrenamientos</b>'} y quedan <b>${quedan} ${quedan===1?'día':'días'}</b> de la semana.${rc?' No cortes la racha de '+rc+(rc===1?' semana':' semanas')+' 🔥':''}`;
  const D=['L','M','M','J','V','S','D'],fechas=D.map((_,i)=>{const d=new Date(lu+i*864e5+36e5*12);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}),con=new Set(ss.map(s=>s.fecha));
  const metas=[];const m=meta(p),tm=tipoMeta(p);
- if(p.etapa!=='B'&&['musc','mayor'].includes(tm)){const N=metaN(p),k=Math.min(m.n,N),fd=Math.ceil((N-k)/dias*7);metas.push({t:'Rutina Avanzada',v:k/N,s:m.cumple?'¡Lista! Ya puedes pasar ✓':k+' de '+N+' sesiones · faltan ~'+fd+' días'})}
+ if(p.etapa!=='B'&&p.tipo!=='cali'&&['musc','mayor'].includes(tm)){const N=metaN(p),k=Math.min(m.n,N),fd=Math.ceil((N-k)/dias*7);metas.push({t:'Rutina Avanzada',v:k/N,s:m.cumple?'¡Lista! Ya puedes pasar ✓':k+' de '+N+' sesiones · faltan ~'+fd+' días'})}
  if(p.reto&&(p.reto.hechos||[]).length<28){const h=(p.reto.hechos||[]).length;metas.push({t:'Prueba militar',v:h/28,s:'día '+h+' de 28 · faltan '+(28-h)+' días'})}
  const W=(p.medidas||[]).filter(x=>x.peso).sort((a,b)=>a.f<b.f?-1:1),pa=W.length?W[W.length-1].peso:null;
  if(p.metaPeso&&pa){const d=Math.round((pa-p.metaPeso)*10)/10,ini=W[0].peso,tot=Math.abs(ini-p.metaPeso)||1,sem2=Math.ceil(Math.abs(d)/(d>0?.5:.25));metas.push({t:'Meta de peso: '+fN(p.metaPeso)+' kg',v:Math.max(0,Math.min(1,1-Math.abs(d)/tot)),s:Math.abs(d)<.3?'¡Lograda! 🎉':(d>0?'te sobran ':'te faltan ')+fN(Math.abs(d))+' kg · ~'+sem2*7+' días a ritmo sano'})}
- return `<div class="wid"><div class="wtop">${pesiSVG(animo)}<div class="wmsg">${msg}</div><div class="wfire" aria-label="Racha de ${rc} semanas"><span>🔥</span><b>${rc}</b><span class="small">${rc===1?'semana':'semanas'}</span></div></div>
+ const wHtml=`<div class="wid"><div class="wtop">${pesiSVG(animo)}<div class="wmsg">${msg}</div><div class="wfire" aria-label="Racha de ${rc} semanas"><span>🔥</span><b>${rc}</b><span class="small">${rc===1?'semana':'semanas'}</span></div></div>
  <div class="wdias">${D.map((d,i)=>`<div class="${con.has(fechas[i])?'ok':''}${i===dow?' hoy':''}"><span>${d}</span><i>${con.has(fechas[i])?'✓':''}</i></div>`).join('')}</div>
- <div class="wsem"><span>Semana: <b>${hechas} de ${dias}</b></span><div class="sdots">${Array.from({length:dias},(_,i)=>`<i class="${i<hechas?'on':''}"></i>`).join('')}</div></div>
- ${metas.map(x=>`<div class="wmeta"><div><b>${x.t}</b><span class="small">${x.s}</span></div><div class="barra"><i style="width:${Math.round(x.v*100)}%"></i></div></div>`).join('')}
- ${!p.metaPeso&&+p.edad>=18?`<button class="lnk" data-ht="cuerpo" data-v2="hist" style="align-self:flex-start">+ Ponerme una meta de peso</button>`:''}</div>`}
+ <span class="small wsem2">Esta semana: <b>${hechas} de ${dias}</b> entrenamientos</span></div>`;
+ const mHtml=metas.length||(!p.metaPeso&&+p.edad>=18)?`<div class="card wmetas"><b class="small">TUS METAS</b>${metas.map(x=>`<div class="wmeta"><div><b>${x.t}</b><span class="small">${x.s}</span></div><div class="barra"><i style="width:${Math.round(x.v*100)}%"></i></div></div>`).join('')}
+ ${!p.metaPeso&&+p.edad>=18?`<button class="lnk" data-ht="cuerpo" data-v2="hist" style="align-self:flex-start">+ Ponerme una meta de peso</button>`:''}</div>`:'';
+ return [wHtml,mHtml]}
 
 const MED=[['cintura','Cintura'],['cadera','Cadera'],['pecho','Pecho'],['brazo','Brazo'],['muslo','Muslo']];
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?Math.round(n*10)/10:null};
@@ -1365,7 +1372,7 @@ document.addEventListener('click',ev=>{
  if(d.zl){zLv=+d.zl;return vMus()}
  if(b.id==='mas'){menu=!menu;return render()}
  if(d.cerrar){menu=false;return render()}
- if(d.quien){menu=false;const q=S.perfiles.find(x=>x.id===d.quien);if(!q)return render();if(q.id===yo&&!admin)return render();pad={target:'p:'+q.id,fase:q.pin?'entrar':'crear',buf:'',first:'',err:''};return render()}
+ if(d.quien){menu=false;const q=S.perfiles.find(x=>x.id===d.quien);if(!q)return render();if(q.id===yo&&!admin)return render();if(admin){cur=q.id;ls.set('ent-cur',cur);draft=null;return go('hoy')}pad={target:'p:'+q.id,fase:q.pin?'entrar':'crear',buf:'',first:'',err:''};return render()}
  if(d.admin){menu=false;pad={target:'admin',fase:pinCfg.admin?'entrar':'crear',buf:'',first:'',err:''};return render()}
  if(d.m){const m=d.m;menu=false;if(m.startsWith('go:'))return go(m.slice(3));if(m==='admin'){pad={target:'admin',fase:pinCfg.admin?'entrar':'crear',buf:'',first:'',err:''};return render()}
   if(m==='salirAdm'){admin=false;ls.set('ent-admin',false);if(yo)cur=yo;draft=null;return go('hoy')}
