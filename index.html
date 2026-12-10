@@ -347,7 +347,7 @@ nav.tabs button{font-size:11px}
 .dley .wtop svg{width:64px;height:64px;flex:none}
 .seg3d{grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0}.seg3d button{font-size:13px;padding:0 2px}.seg3m{grid-template-columns:repeat(3,minmax(0,1fr))}.seg3m button{font-size:13px;padding:0 2px}
 .ptab table{width:100%;border-collapse:collapse;margin-top:6px}.ptab td{padding:4px 0;border-top:1px solid var(--line,#e5e5e5)}.ptab td.small{text-align:right}.pchk{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}.pchk input{width:22px;height:22px;margin:0}
-.fzr{display:grid;grid-template-columns:1.5fr .8fr .9fr 44px;gap:6px;align-items:center;margin-bottom:6px}.fzr select,.fzr input{width:100%;min-width:0;margin:0}.fzh{margin-bottom:2px}.fzr button{padding:0;min-height:40px}
+.fzr{display:grid;grid-template-columns:1.3fr .8fr 1fr;gap:6px 8px;align-items:end;padding:10px 0;border-top:1px solid var(--line,#e5e5e5)}.fzr .fzn{grid-column:1/3}.fzr .fzx{justify-self:end;width:44px}.fzr label{display:flex;flex-direction:column;gap:2px;margin:0}.fzr select,.fzr input{width:100%;min-width:0;margin:0}.fzh{margin-bottom:2px}.fzyo{display:flex;flex-direction:column;padding:8px 0}.fzr button{padding:0;min-height:40px}
 .sday{padding:12px 14px}.sday h4{margin:0 0 6px;font-size:15px}.sit{display:flex;width:100%;gap:8px;align-items:center;text-align:left;background:none;border:0;padding:6px 0;min-height:40px;color:inherit;font:inherit}.sit .small{min-width:72px}.sit[aria-expanded=true] b{color:var(--acc,#d33)}
 .plato{display:block;width:min(200px,60vw);margin:6px auto 10px}.plato text{font-size:13px;font-weight:700;fill:#fff;text-anchor:middle}
 .pl0{fill:var(--line)}.plV{fill:#1f7a46}.plP{fill:#b4442c}.plC{fill:#b07800}.plG{fill:#e0a100;stroke:var(--card);stroke-width:3}
@@ -1648,13 +1648,13 @@ function vDieta(){const el=$('#v-dieta');if(!el)return;const p=perfil();
  if(!p){el.innerHTML=seg+ley;return}
  const e=+p.edad||30,g=grupo(e),nom=esc(p.nombre);
  if(e<13){el.innerHTML=`${seg}${ley}<div class="card"><h3 style="margin:0 0 6px">El plato de ${nom}</h3><p style="margin:0">A su edad no se cuentan calorías ni se hace dieta. Su propia mano es la medida, porque crece con ella. En cada comida:</p>${filasD({P:1,V:1,C:1,G:1})}<p class="small">Más fruta, leche o yogur, y agua en vez de bebidas azucaradas.</p></div>${guiasD()}${ejD()}${prox}`;return}
- const {W,u,peso,D,pm,nc,metaP,ob,menor}=planD(p);
+ const {W,u,peso,D,pm,nc,metaP,ob,menor,mp,baja}=planD(p);
  const kc=[D.P*100+D.V*20+D.C*100+D.G*60,D.P*150+D.V*30+D.C*140+D.G*100].map(x=>Math.round(x/50)*50);
  const protD=[Math.round(D.P*20),Math.round(D.P*30)];
  let aj='';if(W.length>=2){const ult=W[W.length-1],ref=[...W].reverse().find(x=>(new Date(ult.f)-new Date(x.f))/864e5>=14);if(ref){const sem=(new Date(ult.f)-new Date(ref.f))/6048e5,r=(ult.peso-ref.peso)/sem;
-  const txt=ob==='peso'?(r>-.2?'Tu peso casi no ha bajado en las últimas semanas: quita <b>1 mano de carbohidrato</b> al día (o 1 pulgar de grasa) y revisa en 2 semanas.':r<-1?'Estás bajando más de 1 kg por semana: es mucho. Agrega <b>1 mano de carbohidrato</b> al día para no perder músculo.':'Vas bajando a buen ritmo ('+fN(Math.round(-r*10)/10)+' kg por semana). ¡Sigue igual!'):['musculo','fuerza'].includes(ob)?(r<.1?'Tu peso no sube: agrega <b>1 mano de carbohidrato y 1 pulgar de grasa</b> al día y revisa en 2 semanas.':r>.5?'Estás subiendo rápido: quita 1 pulgar de grasa al día para que sea más músculo que grasa.':'Vas subiendo a buen ritmo. ¡Sigue igual!'):'';
+  const txt=baja?(r>-.2?'Tu peso casi no ha bajado en las últimas semanas: quita <b>1 mano de carbohidrato</b> al día (o 1 pulgar de grasa) y revisa en 2 semanas.':r<-1?'Estás bajando más de 1 kg por semana: es mucho. Agrega <b>1 mano de carbohidrato</b> al día para no perder músculo.':'Vas bajando a buen ritmo ('+fN(Math.round(-r*10)/10)+' kg por semana). ¡Sigue igual!'):['musculo','fuerza'].includes(ob)?(r<.1?'Tu peso no sube: agrega <b>1 mano de carbohidrato y 1 pulgar de grasa</b> al día y revisa en 2 semanas.':r>.5?'Estás subiendo rápido: quita 1 pulgar de grasa al día para que sea más músculo que grasa.':'Vas subiendo a buen ritmo. ¡Sigue igual!'):'';
   if(txt)aj=`<div class="al"><span class="ali" aria-hidden="true">📈</span><span class="alt">${txt}</span></div>`}}
- el.innerHTML=`${seg}${ley}${!peso?'<div class="al"><span class="ali" aria-hidden="true">⚖️</span><span class="alt">Registra tu peso para ajustar mejor tus porciones.</span><button class="small" data-ht="cuerpo" data-v2="hist">Registrar</button></div>':''}${aj}
+ el.innerHTML=`${seg}${ley}${!peso?'<div class="al"><span class="ali" aria-hidden="true">⚖️</span><span class="alt">Registra tu peso para ajustar mejor tus porciones.</span><button class="small" data-ht="cuerpo" data-v2="hist">Registrar</button></div>':''}${aj}${mp&&peso&&!menor?(()=>{const d=Math.round((peso-mp)*10)/10;return `<div class="al"><span class="ali" aria-hidden="true">🎯</span><span class="alt">${d>2?`<b>Meta: ${fN(mp)} kg</b> (te faltan ${fN(d)} kg). Tu plato ya viene con 2 manos de carbohidrato y 1 pulgar de grasa menos al día (unas 300–400 kcal menos), y la proteína se mantiene alta (calculada para ${fN(mp)} kg, con un extra para no perder músculo mientras bajas). A ~0,5 kg por semana llegarías en unas ${Math.ceil(d/.5)} semanas.`:d<-2?`<b>Meta: ${fN(mp)} kg.</b> La proteína ya se calcula para ese peso. Si en 2 semanas tu peso no sube, agrega 1 mano de carbohidrato al día.`:`<b>Estás en tu meta (${fN(mp)} kg).</b> Estas porciones son para mantenerte.`}</span></div>`})():''}
  <div class="card"><div class="row2"><h3 style="margin:0">Tu plato</h3><span class="small">${esc(OBJ[ob]||'')}</span></div>
  <div class="seg seg3d" role="group" aria-label="Comidas al día">${[3,4,5].map(n=>`<button data-com="${n}" aria-pressed="${n===nc}">${n} comidas</button>`).join('')}</div>
  ${platoSVG()}<p class="small c" style="margin:0 0 4px">En cada comida:</p>${filasD(pm)}
@@ -1677,12 +1677,13 @@ function planD(p){const e=+p.edad||30,W=(p.medidas||[]).filter(x=>x.peso).sort((
  const sx=p.sexo||(peso&&peso>=75?'h':'m'),H=sx==='h';
  let D={P:H?8:4,V:H?8:4,C:H?8:4,G:H?8:4};
  if(peso&&(H?peso>100:peso>85)){D.C+=1;D.G+=1}if(peso&&(H?peso<65:peso<52)){D.C-=1;D.G-=1}
- if(!menor&&ob==='peso'){D.C-=2;D.G-=1}
- if(['musculo','fuerza'].includes(ob)){D.C+=2;D.G+=1}if(ob==='cardio')D.C+=1;
+ const mp=+p.metaPeso||null,baja=!menor&&(ob==='peso'||(mp&&peso&&mp<peso-2));
+ if(baja){D.C-=2;D.G-=1}
+ if(['musculo','fuerza'].includes(ob)&&!baja){D.C+=2;D.G+=1}if(ob==='cardio')D.C+=1;
  if((+p.dias||3)>=5)D.C+=1;if(e>=65)D.C-=1;
- const b=bloque(p),metaP=peso&&b?Math.round(b.prot*peso*4/5)*5:null;if(metaP)D.P=Math.max(3,Math.round(metaP/25));
+ const b=bloque(p),pP=mp||peso,metaP=pP&&b?Math.round(b.prot*pP*4*(baja&&mp?1.25:1)/5)*5:null;if(metaP)D.P=Math.max(3,Math.round(metaP/25));
  const pm={};for(const k in D){pm[k]=Math.max(.5,Math.round(D[k]/nc*2)/2);D[k]=pm[k]*nc}
- return {W,u,peso,ob,menor,nc,metaP,pm,D}}
+ return {W,u,peso,ob,menor,nc,metaP,pm,D,mp,baja}}
 /* Ingredientes: id, nombre, grupo, unidad por porción de mano [cantidad, unidad singular, plural] */
 const ING=[
  ['huevo','Huevos','P',[2,'huevo','huevos']],['pollo','Pollo','P',[120,'g']],['carne','Carne molida','P',[120,'g']],['vacuno','Bistec o posta','P',[120,'g']],['pescado','Pescado (merluza, reineta)','P',[130,'g']],['jurel','Jurel en tarro','P',[1/3,'tarro','tarros']],['atun','Atún en lata','P',[1,'lata','latas']],['quesillo','Quesillo','P',[100,'g']],['yogur','Yogur','P',[2,'pote','potes']],['jamon','Jamón de pavo','P',[4,'lámina','láminas']],['leche','Leche','P',[1,'taza','tazas']],['vienesa','Vienesas','P',[1,'vienesa','vienesas']],
@@ -1739,11 +1740,16 @@ function cant(id,porc){const u=(INGM[id]||[])[3];if(!u)return '';const v=porc*u[
  const r=Math.round(v*2)/2,n=r<=0?.5:r;return fN(n)+' '+(n>1?(u[2]||u[1]):u[1])}
 /* Composición familiar (se edita en Personas) */
 const ROL={mama:['Mamá','m'],papa:['Papá','h'],hijo:['Hijo','h'],hija:['Hija','m'],abuela:['Abuela','m'],abuelo:['Abuelo','h'],otra:['Otra mujer','m'],otro:['Otro hombre','h']};
-const FAMDEF=[{id:'f1',rol:'mama',edad:48},{id:'f2',rol:'papa',edad:48},{id:'f3',rol:'hijo',edad:20},{id:'f4',rol:'hijo',edad:16},{id:'f5',rol:'hijo',edad:12}];
-function famGet(p){if(!p)return [];if(Array.isArray(p.familia))return p.familia.map(x=>({...x}));
- if(p.id===yo){const L=ls.get('ent-familia',null);if(Array.isArray(L)&&L.length)return L;if(admin||pinCfg.admin)return FAMDEF.map(x=>({...x}))}return []}
-function famComp(p=perfil()){const F=famGet(p),n={},tot={};F.forEach(x=>tot[x.rol]=(tot[x.rol]||0)+1);
- return F.map(x=>{const R=ROL[x.rol]||ROL.otro;n[x.rol]=(n[x.rol]||0)+1;return {id:'g-'+x.id,nombre:R[0]+(tot[x.rol]>1?' '+n[x.rol]:''),edad:+x.edad||30,sexo:R[1],medidas:x.peso?[{f:'2000-01-01',peso:+x.peso}]:[]}})}
+const FAMDEF=[{id:'f1',nombre:'Mamá',sexo:'m',edad:48},{id:'f3',nombre:'Hijo 1',sexo:'h',edad:20},{id:'f4',nombre:'Hijo 2',sexo:'h',edad:16},{id:'f5',nombre:'Hijo 3',sexo:'h',edad:12}];
+/* Pasa el formato antiguo (rol) al nuevo (nombre, sexo, edad, metaPeso) y saca la fila que era el propio usuario */
+function famNorm(F,p){if(!F.some(x=>x.rol&&!x.nombre))return F;const n={},tot={};F.forEach(x=>tot[x.rol]=(tot[x.rol]||0)+1);
+ let out=F.map(x=>{if(x.nombre)return x;const R=ROL[x.rol]||ROL.otro;n[x.rol]=(n[x.rol]||0)+1;return {id:x.id,nombre:R[0]+(tot[x.rol]>1?' '+n[x.rol]:''),sexo:R[1],edad:x.edad,metaPeso:x.peso||null}});
+ const k=out.findIndex(x=>x.sexo===p.sexo&&Math.abs((+x.edad||0)-(+p.edad||0))<=1);if(k>=0)out.splice(k,1);return out}
+function famGet(p){if(!p)return [];if(Array.isArray(p.familia))return famNorm(p.familia.map(x=>({...x})),p);
+ if(p.id===yo){const L=ls.get('ent-familia',null);if(Array.isArray(L)&&L.length)return famNorm(L,p);if(admin||pinCfg.admin)return FAMDEF.map(x=>({...x}))}return []}
+/* La familia siempre incluye al propio usuario (con su peso, meta y objetivo reales) */
+function famComp(p=perfil()){const F=famGet(p);if(!p)return [];
+ return [p,...F.map((x,i)=>({id:'g-'+x.id,nombre:x.nombre||'Integrante '+(i+2),edad:+x.edad||30,sexo:x.sexo==='m'?'m':'h',medidas:x.metaPeso?[{f:'2000-01-01',peso:+x.metaPeso}]:[]}))]}
 function comModoK(){const p=perfil();return 'ent-comen-modo'+(p?'-'+p.id:'')}
 function comModo(){const m=ls.get(comModoK(),null)||ls.get('ent-comen-modo','fam');return m==='yo'&&perfil()?'yo':m==='pers'||m==='reg'?'pers':'fam'}
 function comPool(){return comModo()==='yo'?[perfil()]:famComp()}
@@ -1757,17 +1763,22 @@ function comUI(){const m=comModo(),p=perfil();return `<div class="seg seg3m" rol
  <table><tbody>${P.map(x=>`<tr><td><label class="pchk"><input type="checkbox" data-pcom="${esc(x.id)}" ${on.has(x.id)?'checked':''}><span>${esc(x.nombre)}</span></label></td><td class="small">${x.edad} años</td></tr>`).join('')}</tbody></table>
  <div class="btns" style="margin-top:8px"><button class="small" data-pall="todos">Todos</button><button class="small" data-pall="adultos">Solo adultos</button></div>
  <p class="small" style="margin:8px 0 0">Tu familia no cambia. El próximo lunes vuelve a estar completa.</p></div>`})()}`}
-function famUI(p){const F=famGet(p);return `<div class="card fzc" data-fzp="${esc(p.id)}"><h3 style="margin:0 0 4px">👨‍👩‍👧‍👦 Composición familiar</h3><p class="small" style="margin:0 0 10px">Con esto se arman el menú de la semana y las cantidades de las recetas (opción <b>Familia</b> en Dieta). El peso es opcional y afina las porciones.</p>
- <div class="fzr fzh small"><span>Quién</span><span>Edad</span><span>Peso kg</span><span></span></div>
- ${F.map((x,i)=>`<div class="fzr"><select data-fz="rol" data-i="${i}" aria-label="Quién">${Object.entries(ROL).map(([k,v])=>`<option value="${k}"${x.rol===k?' selected':''}>${v[0]}</option>`).join('')}</select><input type="number" inputmode="numeric" min="1" max="110" data-fz="edad" data-i="${i}" value="${esc(x.edad||'')}" aria-label="Edad"><input type="number" inputmode="decimal" min="10" max="250" step="0.1" data-fz="peso" data-i="${i}" value="${esc(x.peso||'')}" placeholder="—" aria-label="Peso en kilos (opcional)"><button type="button" class="small" data-fzdel="${i}" aria-label="Quitar">✕</button></div>`).join('')}
- ${F.length?'':'<p class="small">Agrega a cada persona que come en tu casa (tú incluido).</p>'}<button type="button" class="small" data-fzadd="1" style="margin-top:8px">+ Agregar integrante</button><p class="small" style="margin:8px 0 0">Es solo tuya: cada usuario configura su propia familia.</p></div>`}
+function famUI(p){const F=famGet(p),W=(p.medidas||[]).filter(x=>x.peso).sort((a,b)=>a.f<b.f?-1:1),pa=W.length?W[W.length-1].peso:null;
+ return `<div class="card fzc" data-fzp="${esc(p.id)}"><h3 style="margin:0 0 4px">👨‍👩‍👧‍👦 Mi familia</h3><p class="small" style="margin:0 0 10px">Con esto se arman el menú de la semana y las cantidades de las recetas (opción <b>Familia</b> en Dieta).</p>
+ <div class="fzyo"><b>${esc(p.nombre)} (tú)</b><span class="small">${p.sexo==='m'?'Mujer':'Hombre'} · ${esc(p.edad||'')} años · peso meta ${p.metaPeso?fN(p.metaPeso)+' kg':pa?fN(pa)+' kg':'—'}</span></div>
+ ${F.map((x,i)=>`<div class="fzr"><input class="fzn" type="text" maxlength="20" data-fz="nombre" data-i="${i}" value="${esc(x.nombre||'')}" placeholder="Nombre" aria-label="Nombre"><button type="button" class="small fzx" data-fzdel="${i}" aria-label="Quitar a ${esc(x.nombre||'')}">✕</button>
+ <label><span class="small">Sexo</span><select data-fz="sexo" data-i="${i}"><option value="h"${x.sexo!=='m'?' selected':''}>Hombre</option><option value="m"${x.sexo==='m'?' selected':''}>Mujer</option></select></label><label><span class="small">Edad</span><input type="number" inputmode="numeric" min="1" max="110" data-fz="edad" data-i="${i}" value="${esc(x.edad||'')}"></label><label><span class="small">Peso meta kg</span><input type="number" inputmode="decimal" min="10" max="250" step="0.1" data-fz="metaPeso" data-i="${i}" value="${esc(x.metaPeso||'')}" placeholder="—"></label></div>`).join('')}
+ <button type="button" class="small" data-fzadd="1" style="margin-top:8px">+ Agregar integrante</button>
+ <p class="small" style="margin:8px 0 0"><b>Peso meta:</b> el peso al que quiere llegar (o el actual, si está bien). Las porciones se calculan para ese peso. Tus datos se cambian arriba, en tu perfil.</p>
+ <p class="small" style="margin:6px 0 0">Es solo tuya: cada usuario configura su propia familia.</p></div>`}
 const famDe=el=>{const c=el.closest('.fzc');return c&&S.perfiles.find(x=>x.id===c.dataset.fzp)};
 function famSet(p,F){p.familia=F;put('perfiles',p)}
 document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.fz)return;const p=famDe(t);if(!p)return;const F=famGet(p),i=+t.dataset.i,k=t.dataset.fz;if(!F[i])return;
- if(k==='rol')F[i].rol=ROL[t.value]?t.value:'otro';else{const v=parseFloat(String(t.value).replace(',','.'));F[i][k]=k==='edad'?(v>=1&&v<=110?Math.round(v):F[i].edad):(v>=10&&v<=250?Math.round(v*10)/10:null)}
+ if(k==='nombre')F[i].nombre=String(t.value).trim().slice(0,20)||F[i].nombre;else if(k==='sexo')F[i].sexo=t.value==='m'?'m':'h';
+ else{const v=parseFloat(String(t.value).replace(',','.'));F[i][k]=k==='edad'?(v>=1&&v<=110?Math.round(v):F[i].edad):(v>=10&&v<=250?Math.round(v*10)/10:null)}
  famSet(p,F)});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fzadd],[data-fzdel]');if(!b)return;const p=famDe(b);if(!p)return;const F=famGet(p);
- if(b.dataset.fzadd)F.push({id:Date.now().toString(36),rol:'hijo',edad:10});else F.splice(+b.dataset.fzdel,1);famSet(p,F)});
+ if(b.dataset.fzadd)F.push({id:Date.now().toString(36),nombre:'',sexo:'h',edad:10});else F.splice(+b.dataset.fzdel,1);famSet(p,F)});
 function vRefri(el){const s=new Set(ls.get('ent-refri',[])),C=comensales(),N=C.length;
  const est=REC.map(r=>{const falt=r[5].filter(q=>!tiene(q,s));return {r,falt}}).filter(x=>rFil==='todas'||x.r[3].includes(rFil));
  const ya=est.filter(x=>!x.falt.length),f1=est.filter(x=>x.falt.length===1),f2=est.filter(x=>x.falt.length===2);
