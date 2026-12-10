@@ -1729,7 +1729,7 @@ const nIng=id=>(INGM[id]||[id,id])[1];
 function cant(id,porc){const u=(INGM[id]||[])[3];if(!u)return '';const v=porc*u[0];
  if(u[1]==='g'){const g=Math.round(v/10)*10;return g>=1000?fN(Math.round(g/100)/10)+' kg':g+' g'}
  const r=Math.round(v*2)/2,n=r<=0?.5:r;return fN(n)+' '+(n>1?(u[2]||u[1]):u[1])}
-const FAM5=[{id:'g-mu',nombre:'Mujer',edad:40,sexo:'m'},{id:'g-h1',nombre:'Hombre',edad:45,sexo:'h'},{id:'g-h2',nombre:'Hombre 2',edad:45,sexo:'h'},{id:'g-ad',nombre:'Adolescente',edad:15,sexo:'h'},{id:'g-ni',nombre:'Niño',edad:9}];
+const FAM5=[{id:'g-mu',nombre:'Mujer 48',edad:48,sexo:'m'},{id:'g-h1',nombre:'Hombre 48',edad:48,sexo:'h'},{id:'g-h2',nombre:'Adulto 20',edad:20,sexo:'h'},{id:'g-ad',nombre:'Adolescente 16',edad:16,sexo:'h'},{id:'g-ni',nombre:'Niño 12',edad:12}];
 function comModo(){const m=ls.get('ent-comen-modo','fam5');return m==='yo'&&perfil()?'yo':m==='reg'?'reg':'fam5'}
 function comPool(){const m=comModo();return m==='yo'?[perfil()]:m==='fam5'?FAM5:S.perfiles.filter(x=>+x.edad>=3)}
 function comKey(){return comModo()==='fam5'?'ent-comen-f5':'ent-comen'}
