@@ -1776,8 +1776,8 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 function semMenu(){let sd=ls.get('ent-sem-seed',null);if(sd==null){sd=(Math.random()*1e9)|0;ls.set('ent-sem-seed',sd)}const R=rng(sd),mez=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  const id=x=>REC.find(r=>r[0]===x),leg=['porotos','lentejas','garbanzos'],pez=['merluza','jurel','atun'];
  const des=mez(REC.filter(r=>r[3].includes('d')&&!r[10])).slice(0,7);
- const al=mez([...mez(leg).slice(0,2),...mez(pez).slice(0,2),...mez(REC.filter(r=>r[3].includes('a')&&!leg.includes(r[0])&&!pez.includes(r[0])).map(r=>r[0])).slice(0,3)]).map(id);
- const usa=new Set(al.map(r=>r[0])),cz=mez(REC.filter(r=>r[3].includes('c')&&!r[10]&&!r[3].includes('d')&&!usa.has(r[0])));
+ const fijo=['porotos','charquican'],al=mez([...fijo,mez(leg.filter(x=>!fijo.includes(x)))[0],...mez(pez).slice(0,2),...mez(REC.filter(r=>r[3].includes('a')&&!leg.includes(r[0])&&!pez.includes(r[0])&&!fijo.includes(r[0])).map(r=>r[0])).slice(0,2)]).map(id);
+ const usa=new Set(al.map(r=>r[0])),cz=mez(REC.filter(r=>r[3].includes('c')&&!r[10]&&!r[3].includes('d')&&!usa.has(r[0])&&!leg.includes(r[0])));
  const extra=mez(REC.filter(r=>r[3]==='dc'&&!r[10]&&!des.includes(r)));const ce=[...cz,...extra].slice(0,6);ce.splice(4,0,id('completo'));
  while(ce.length<7)ce.push(cz[ce.length%Math.max(1,cz.length)]||id('arrozhuevo'));
  return ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map((n,i)=>({n,d:des[i%des.length],a:al[i],c:ce[i]}))}
