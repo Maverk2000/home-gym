@@ -1648,20 +1648,35 @@ function vDieta(){const el=$('#v-dieta');if(!el)return;const p=perfil();
  if(!p){el.innerHTML=seg+ley;return}
  const e=+p.edad||30,g=grupo(e),nom=esc(p.nombre);
  if(e<13){el.innerHTML=`${seg}${ley}<div class="card"><h3 style="margin:0 0 6px">El plato de ${nom}</h3><p style="margin:0">A su edad no se cuentan calorías ni se hace dieta. Su propia mano es la medida, porque crece con ella. En cada comida:</p>${filasD({P:1,V:1,C:1,G:1})}<p class="small">Más fruta, leche o yogur, y agua en vez de bebidas azucaradas.</p></div>${guiasD()}${ejD()}${prox}`;return}
- const {W,u,peso,D,pm,nc,metaP,ob,menor,mp,baja}=planD(p);
- const kc=[D.P*100+D.V*20+D.C*100+D.G*60,D.P*150+D.V*30+D.C*140+D.G*100].map(x=>Math.round(x/50)*50);
- const protD=[Math.round(D.P*20),Math.round(D.P*30)];
+ let {W,u,peso,D,pm,nc,metaP,ob,menor,mp,baja}=planD(p);const pp=planPers(p);if(pp){D=pp.D;pm=pp.pm;metaP=null}
+ const kc=pp?[pp.kcal-100,pp.kcal+100]:[D.P*100+D.V*20+D.C*100+D.G*60,D.P*150+D.V*30+D.C*140+D.G*100].map(x=>Math.round(x/50)*50);
+ const protD=pp?[pp.prot,pp.prot]:[Math.round(D.P*20),Math.round(D.P*30)];
  let aj='';if(W.length>=2){const ult=W[W.length-1],ref=[...W].reverse().find(x=>(new Date(ult.f)-new Date(x.f))/864e5>=14);if(ref){const sem=(new Date(ult.f)-new Date(ref.f))/6048e5,r=(ult.peso-ref.peso)/sem;
   const txt=baja?(r>-.2?'Tu peso casi no ha bajado en las últimas semanas: quita <b>1 mano de carbohidrato</b> al día (o 1 pulgar de grasa) y revisa en 2 semanas.':r<-1?'Estás bajando más de 1 kg por semana: es mucho. Agrega <b>1 mano de carbohidrato</b> al día para no perder músculo.':'Vas bajando a buen ritmo ('+fN(Math.round(-r*10)/10)+' kg por semana). ¡Sigue igual!'):['musculo','fuerza'].includes(ob)?(r<.1?'Tu peso no sube: agrega <b>1 mano de carbohidrato y 1 pulgar de grasa</b> al día y revisa en 2 semanas.':r>.5?'Estás subiendo rápido: quita 1 pulgar de grasa al día para que sea más músculo que grasa.':'Vas subiendo a buen ritmo. ¡Sigue igual!'):'';
   if(txt)aj=`<div class="al"><span class="ali" aria-hidden="true">📈</span><span class="alt">${txt}</span></div>`}}
- el.innerHTML=`${seg}${ley}${!peso?'<div class="al"><span class="ali" aria-hidden="true">⚖️</span><span class="alt">Registra tu peso para ajustar mejor tus porciones.</span><button class="small" data-ht="cuerpo" data-v2="hist">Registrar</button></div>':''}${aj}${mp&&peso&&!menor?(()=>{const d=Math.round((peso-mp)*10)/10;return `<div class="al"><span class="ali" aria-hidden="true">🎯</span><span class="alt">${d>2?`<b>Meta: ${fN(mp)} kg</b> (te faltan ${fN(d)} kg). Tu plato ya viene con 2 manos de carbohidrato y 1 pulgar de grasa menos al día (unas 300–400 kcal menos), y la proteína se mantiene alta (calculada para ${fN(mp)} kg, con un extra para no perder músculo mientras bajas). A ~0,5 kg por semana llegarías en unas ${Math.ceil(d/.5)} semanas.`:d<-2?`<b>Meta: ${fN(mp)} kg.</b> La proteína ya se calcula para ese peso. Si en 2 semanas tu peso no sube, agrega 1 mano de carbohidrato al día.`:`<b>Estás en tu meta (${fN(mp)} kg).</b> Estas porciones son para mantenerte.`}</span></div>`})():''}
+ el.innerHTML=`${seg}${ley}${!peso?'<div class="al"><span class="ali" aria-hidden="true">⚖️</span><span class="alt">Registra tu peso para ajustar mejor tus porciones.</span><button class="small" data-ht="cuerpo" data-v2="hist">Registrar</button></div>':''}${aj}${pp?planCard(pp,p):''}${!pp&&!menor&&peso?'<div class="al"><span class="ali" aria-hidden="true">📏</span><span class="alt">Anota tu <b>estatura</b> en Progreso y calculamos tu plan personal completo (calorías, proteína y porciones).</span><button class="small" data-ht="cuerpo" data-v2="hist">Anotar</button></div>':''}${!pp&&mp&&peso&&!menor?(()=>{const d=Math.round((peso-mp)*10)/10;return `<div class="al"><span class="ali" aria-hidden="true">🎯</span><span class="alt">${d>2?`<b>Meta: ${fN(mp)} kg</b> (te faltan ${fN(d)} kg). Tu plato ya viene con 2 manos de carbohidrato y 1 pulgar de grasa menos al día (unas 300–400 kcal menos), y la proteína se mantiene alta (calculada para ${fN(mp)} kg, con un extra para no perder músculo mientras bajas). A ~0,5 kg por semana llegarías en unas ${Math.ceil(d/.5)} semanas.`:d<-2?`<b>Meta: ${fN(mp)} kg.</b> La proteína ya se calcula para ese peso. Si en 2 semanas tu peso no sube, agrega 1 mano de carbohidrato al día.`:`<b>Estás en tu meta (${fN(mp)} kg).</b> Estas porciones son para mantenerte.`}</span></div>`})():''}
  <div class="card"><div class="row2"><h3 style="margin:0">Tu plato</h3><span class="small">${esc(OBJ[ob]||'')}</span></div>
  <div class="seg seg3d" role="group" aria-label="Comidas al día">${[3,4,5].map(n=>`<button data-com="${n}" aria-pressed="${n===nc}">${n} comidas</button>`).join('')}</div>
  ${platoSVG()}<p class="small c" style="margin:0 0 4px">En cada comida:</p>${filasD(pm)}
- <div class="dtot"><div><span class="small">En el día</span><b>${fN(D.P)} ✋ · ${fN(D.V)} ✊ · ${fN(D.C)} 🤲 · ${fN(D.G)} 👍</b></div><div><span class="small">Equivale a</span><b>${fN(kc[0])}–${fN(kc[1])} kcal</b></div><div><span class="small">Proteína</span><b>${protD[0]}–${protD[1]} g</b>${metaP?`<span class="small">tu meta: ~${metaP} g</span>`:''}</div></div>
+ <div class="dtot"><div><span class="small">En el día</span><b>${fN(D.P)} ✋ · ${fN(D.V)} ✊ · ${fN(D.C)} 🤲 · ${fN(D.G)} 👍</b></div><div><span class="small">Equivale a</span><b>${fN(kc[0])}–${fN(kc[1])} kcal</b></div><div><span class="small">Proteína</span><b>${protD[0]===protD[1]?'~'+protD[0]:protD[0]+'–'+protD[1]} g</b>${metaP?`<span class="small">tu meta: ~${metaP} g</span>`:''}</div></div>
  <p class="small" style="margin:8px 0 0">Las calorías son un rango a propósito: nadie, ni una app, sabe la cifra exacta. Lo que manda es tu peso en Progreso: revísalo cada 2 semanas y ajusta de a 1 mano o 1 pulgar.${menor?' A tu edad no hacemos dieta para bajar: el foco es comer bien y entrenar.':''}</p></div>
  ${ejD()}${guiasD()}
  <p class="small">Es una guía general. Con diabetes, embarazo, enfermedad renal u otra condición, pide tu plan a un nutricionista.</p>${prox}`}
+function planCard(pp,p){const fx=x=>fN(Math.round(x)),mo={baja:'Bajar de peso',sube:'Subir de peso / ganar músculo',mant:'Mantener'}[pp.modo];
+ const pl=pp.modo==='baja'?`${fx(Math.abs(pp.kcal-pp.tdee))} kcal menos que tu gasto${pp.mp?` → unos ${fN(Math.abs(pp.kgSem))} kg por semana; llegarías a ${fN(pp.mp)} kg en ~${pp.sem} semanas`:''}`:pp.modo==='sube'?`${fx(pp.kcal-pp.tdee)} kcal más que tu gasto → unos ${fN(pp.kgSem)} kg por semana, ganando sobre todo músculo si entrenas fuerza`:'Igual a tu gasto: para mantener tu peso';
+ return `<div class="card mplan"><div class="row2"><h3 style="margin:0">🎯 Mi plan personal</h3><span class="small">${esc(mo)}</span></div>
+ <div class="dtot" style="margin-top:8px"><div><span class="small">Calorías al día</span><b>~${fN(pp.kcal)} kcal</b></div><div><span class="small">Proteína</span><b>${pp.prot} g</b></div><div><span class="small">Carbohidratos</span><b>${pp.carb} g</b></div><div><span class="small">Grasas</span><b>${pp.gr} g</b></div></div>
+ <p class="small" style="margin:8px 0 0">${pl}. Agua: unos ${pp.agua} vasos al día.</p>
+ <details class="gacc"><summary>🧪 Cómo lo calculamos con tus datos</summary><div class="small"><ol style="padding-left:18px;margin:6px 0">
+ <li><b>Gasto en reposo:</b> ${fN(pp.bmr)} kcal (fórmula de Mifflin-St Jeor con tus ${fN(pp.peso)} kg, ${fN(pp.talla)} cm, ${esc(p.edad)} años y sexo).</li>
+ <li><b>Actividad:</b> entrenas ${pp.dias} ${pp.dias===1?'día':'días'} por semana → ×${fN(pp.f)} = <b>${fN(pp.tdee)} kcal</b> de gasto total.</li>
+ <li><b>Objetivo:</b> ${esc(mo)}${pp.pct?` (${pp.pct>0?'+':''}${Math.round(pp.pct*100)}%)`:''} → <b>${fN(pp.kcal)} kcal</b>. ${pp.modo==='baja'&&['musculo','fuerza'].includes(p.objetivo)?(pp.pct>-.2?'Como también quieres ganar músculo, el déficit es suave (15%): recomposición.':'Quieres ganar músculo, pero con tu IMC conviene primero bajar grasa: con proteína alta y entrenando fuerza, mantienes o ganas músculo mientras bajas.'):''}</li>
+ <li><b>Proteína:</b> ${fN(pp.gkg)} g por kg de ${pp.ref===pp.mp&&pp.modo==='baja'?'tu peso meta':'tu peso'} = ${pp.prot} g (≈${fN(Math.round(pp.prot/25*2)/2)} palmas).</li>
+ <li><b>Grasas:</b> 27% de las calorías = ${pp.gr} g. <b>Carbohidratos:</b> el resto = ${pp.carb} g.</li>
+ <li><b>IMC:</b> ${fN(Math.round(pp.imc*10)/10)}. Todo se pasa a porciones de tu mano y se reparte en ${pp.nc} comidas.</li></ol>
+ <p style="margin:6px 0"><b>En qué se basa:</b> fórmula de Mifflin-St Jeor (1990), la más precisa en adultos según la revisión de la Academia de Nutrición de EE.UU. (Frankenfield, 2005). Proteína: 1,6 g/kg para ganar músculo (meta-análisis de Morton, 2018) y 1,6–2,4 g/kg al bajar de peso para no perder músculo (ISSN, 2017; Helms, 2014). Ritmo sano: 0,5–1% del peso por semana. Grasas dentro del 20–35% recomendado. Calidad de los alimentos: Guías Alimentarias para Chile (MINSAL).</p>
+ <p style="margin:6px 0">El cuerpo se adapta al bajar de peso, así que el cálculo es un punto de partida: revisa tu peso cada 2 semanas y la app te dirá si ajustar.</p></div></details>
+ <p class="small" style="margin:6px 0 0">Este plan es solo tuyo: se usa en "Mi plato" y en la opción <b>Solo yo</b>. No cambia el menú de la familia.</p></div>`}
 function filasD(m){const L=[['P','✋','palma','palmas','de proteína'],['V','✊','puño','puños','de verduras'],['C','🤲','mano en cuenco','manos en cuenco','de carbohidratos'],['G','👍','pulgar','pulgares','de grasas']];
  return `<div class="dfil">${L.map(([k,i,s,pl,t])=>`<div class="df ${k}"><span class="dic" aria-hidden="true">${i}</span><b>${fN(m[k])}</b><span>${m[k]>1?pl:s} ${t}</span></div>`).join('')}</div>`}
 function platoSVG(){return `<svg class="plato" viewBox="0 0 200 200" role="img" aria-label="Plato: mitad verduras, un cuarto proteína, un cuarto carbohidratos y un poco de grasa"><circle cx="100" cy="100" r="96" class="pl0"/><path d="M100 100V12A88 88 0 0 0 100 188Z" class="plV"/><path d="M100 100V12A88 88 0 0 1 188 100Z" class="plP"/><path d="M100 100H188A88 88 0 0 1 100 188Z" class="plC"/><circle cx="168" cy="36" r="13" class="plG"/><text x="52" y="104">Verduras</text><text x="140" y="70">Proteína</text><text x="140" y="140">Carbos</text></svg>`}
@@ -1684,6 +1699,24 @@ function planD(p){const e=+p.edad||30,W=(p.medidas||[]).filter(x=>x.peso).sort((
  const b=bloque(p),pP=mp||peso,gkg=b?Math.max(b.prot*4*(baja&&mp?1.25:1),['musculo','fuerza'].includes(ob)?1.6:0):0,metaP=pP&&b?Math.round(gkg*pP/5)*5:null;if(metaP)D.P=Math.max(3,Math.round(metaP/25));
  const pm={};for(const k in D){pm[k]=Math.max(.5,Math.round(D[k]/nc*2)/2);D[k]=pm[k]*nc}
  return {W,u,peso,ob,menor,nc,metaP,pm,D,mp,baja}}
+/* Plan personal (solo para "Solo yo" y Mi plato): usa todos los datos del usuario.
+ Gasto en reposo: Mifflin-St Jeor (1990). Actividad por días de entrenamiento. Ritmo de cambio 0,5-1% del peso por semana.
+ Proteína: 1,6 g/kg para ganar músculo (Morton 2018); 2,0 g/kg del peso meta al bajar (ISSN 2017; Helms 2014). Grasas 27% (rango 20-35%). */
+function planPers(p){const e=+p.edad||0;if(e<18)return null;const M=(p.medidas||[]).slice().sort((a,b)=>a.f<b.f?-1:1),W=M.filter(m=>m.peso),T=M.filter(m=>m.talla);
+ const peso=W.length?+W[W.length-1].peso:null,talla=T.length?+T[T.length-1].talla:null;if(!peso||!talla)return null;
+ const H=p.sexo!=='m',bmr=Math.round(10*peso+6.25*talla-5*e+(H?5:-161)),dias=+p.dias||0,f=dias<=1?1.2:dias<=3?1.375:dias<=5?1.55:1.725,tdee=Math.round(bmr*f);
+ const imc=peso/((talla/100)**2),mp=+p.metaPeso||null,ob=p.objetivo,mus=['musculo','fuerza'].includes(ob);
+ let modo='mant',pct=0;if(mp&&mp<peso-2||(!mp&&ob==='peso')){modo='baja';pct=mus&&imc<27?-.15:-.2}else if(mp&&mp>peso+2||(!mp&&mus&&imc<25)){modo='sube';pct=.1}
+ let kcal=Math.round(tdee*(1+pct)/10)*10;const piso=H?1500:1200;if(kcal<piso)kcal=piso;
+ const ref=modo==='baja'&&mp?mp:peso,gkg=modo==='baja'?2.0:mus||modo==='sube'?1.8:e>=65?1.2:1.4,prot=Math.round(gkg*ref/5)*5;
+ const gr=Math.max(Math.round(kcal*.27/9),Math.round(.6*peso)),carb=Math.max(0,Math.round((kcal-prot*4-gr*9)/4));
+ const nc=Math.min(5,Math.max(3,+ls.get('ent-com-'+p.id,4)||4));
+ const Dd={P:prot/25,V:H?8:6,C:Math.max(nc*.5,(carb-(H?8:6)*5)/25),G:Math.max(nc*.5,(gr-prot/25*4)/10)},pm={},D={};
+ for(const k in Dd){pm[k]=Math.max(.5,Math.round(Dd[k]/nc*2)/2);D[k]=pm[k]*nc}
+ const kgSem=Math.round((kcal-tdee)*7/7700*100)/100,sem=mp&&kgSem?Math.ceil(Math.abs((peso-mp)/kgSem)):null;
+ return {pm,D,nc,kcal,prot,gr,carb,bmr,tdee,f,dias,modo,pct,imc,peso,talla,mp,gkg,ref,kgSem,sem,agua:Math.round(peso*35/250)}}
+function pmDe(p){const y=perfil();if(comModo()==='yo'&&y&&p.id===y.id){const pp=planPers(p);if(pp)return pp.pm}return planD(p).pm}
+
 /* Ingredientes: id, nombre, grupo, unidad por porción de mano [cantidad, unidad singular, plural] */
 const ING=[
  ['huevo','Huevos','P',[2,'huevo','huevos']],['pollo','Pollo','P',[120,'g']],['carne','Carne molida','P',[120,'g']],['vacuno','Bistec o posta','P',[120,'g']],['pescado','Pescado (merluza, reineta)','P',[130,'g']],['jurel','Jurel en tarro','P',[1/3,'tarro','tarros']],['atun','Atún en lata','P',[1,'lata','latas']],['quesillo','Quesillo','P',[100,'g']],['yogur','Yogur','P',[2,'pote','potes']],['jamon','Jamón de pavo','P',[4,'lámina','láminas']],['leche','Leche','P',[1,'taza','tazas']],['vienesa','Vienesas','P',[1,'vienesa','vienesas']],
@@ -1795,7 +1828,7 @@ function vRefri(el){const s=new Set(ls.get('ent-refri',[])),C=comensales(),N=C.l
  ${f2.length?`<details class="gacc gmas"><summary>Te faltan 2 (${f2.length})</summary>${f2.map(card).join('')}</details>`:''}`}
  ${N?'':'<p class="small">Elige quién come para calcular las cantidades.</p>'}`}
 function recDet(r,s,C,falt){const pid=eleg(r[7],s),cid=eleg(r[8],s),leg=INGM[pid]&&INGM[pid][2]==='L';
- const plan=C.map(p=>({p,pm:planD(p).pm}));
+ const plan=C.map(p=>({p,pm:pmDe(p)}));
  if(r[10]){const n=pl=>Math.max(1,Math.min(2,Math.round(pl.pm.C))),T=plan.reduce((t,x)=>t+n(x),0);
   return `<div class="recb"><div class="pchips"><span>🎉 Para darse un gusto</span>${r[4]<=15?'<span>⚡ Rápida</span>':''}</div><p class="small" style="margin:8px 0 2px"><b>Ingredientes:</b> ${r[5].map(q=>`<span class="${s.has(q)?'iok':''}">${esc(nIng(q).toLowerCase())}</span>`).join(', ')} · opcional: ${r[6].map(x=>esc(nIng(x).toLowerCase())).join(', ')}</p>${falt.length?`<button class="small" data-rcomp="${esc(falt.map(q=>q.split('|')[0]).join(','))}">🛒 Agregar ${falt.length===1?'lo que falta':'los '+falt.length+' que faltan'} a Compras</button>`:''}
   ${C.length?`<div class="rbox"><b>Para ${C.length===1?'1 persona':C.length+' personas'}</b><ul><li><b>Vienesas y panes:</b> ${T} de cada uno</li><li><b>Palta:</b> ${fN(Math.max(1,Math.round(T/3)))} · <b>Tomate:</b> ${fN(Math.max(1,Math.round(T/2)))}</li></ul></div><div class="rbox"><b>Cuánto servir a cada uno</b><ul>${plan.map(x=>`<li><b>${esc(x.p.nombre)}:</b> ${n(x)} completo${n(x)>1?'s':''} + ${fN(x.pm.V)} ✊ ensalada</li>`).join('')}</ul></div>`:''}
@@ -1829,7 +1862,7 @@ function semMenu(){let sd=ls.get('ent-sem-seed',null);if(sd==null){sd=(Math.rand
  const M=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map((nm,i)=>{let o=on[k++%on.length];if(o===ds[i])o=on[k++%on.length];return {n:nm,d:ds[i],a:al[i],o:i===4?id('completo'):o}});
  M.legFalta=L2.filter(r=>!tiene(r[7],s));return M}
 function lactDia(dd){return ['d','a','o'].filter(k=>dd[k]&&esLact(dd[k])).length}
-function semCompras(M,C){const s=new Set(ls.get('ent-refri',[])),P={},V=new Set(),X=new Set();const plan=C.map(p=>planD(p).pm),tot={P:0,C:0,V:0,G:0};plan.forEach(pm=>{for(const k in tot)tot[k]+=pm[k]});
+function semCompras(M,C){const s=new Set(ls.get('ent-refri',[])),P={},V=new Set(),X=new Set();const plan=C.map(p=>pmDe(p)),tot={P:0,C:0,V:0,G:0};plan.forEach(pm=>{for(const k in tot)tot[k]+=pm[k]});
  const add=(i,q)=>{P[i]=(P[i]||0)+q};
  M.forEach(dd=>{if(lactDia(dd)<3)add('yogur',C.length*.5)});
  M.forEach(dd=>['d','a','o'].forEach(k=>{const r=dd[k];if(!r)return;
