@@ -249,7 +249,12 @@ nav.tabs button[aria-current=page]{color:var(--red)}
 .sess .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
 .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
 .stat div{background:var(--card);border-radius:14px;padding:12px}.stat b{display:block;font-family:Oswald,sans-serif;font-size:clamp(24px,7vw,34px);line-height:1.1}
-.fig{position:relative;min-height:220px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:220px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.tt{position:absolute;z-index:2;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:5px 9px;border-radius:8px;white-space:nowrap;text-align:center}
+.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}.seg5{grid-template-columns:repeat(5,minmax(0,1fr))}.seg1{grid-template-columns:1fr}.seg5 button,.seg4 button{font-size:13px;padding:0 2px}
+.baja{color:light-dark(#1d5bd6,#6b97ff)}.sube{color:light-dark(#c2570c,#e07a30)}.baja-f{fill:light-dark(#1d5bd6,#6b97ff)}.sube-f{fill:light-dark(#c2570c,#e07a30)}
+.leyd{display:flex;gap:14px;margin-top:6px;font-size:13px;color:var(--mut)}.leyd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.baja-bg{background:light-dark(#1d5bd6,#6b97ff)}.sube-bg{background:light-dark(#c2570c,#e07a30)}
+.tblw{overflow-x:auto}table.med{width:100%;font-size:14px}table.med td,table.med th{white-space:nowrap}
 .barfig{position:relative;height:150px;margin:8px 0}.barfig svg{position:absolute;inset:0;width:100%;height:100%}
 .buy li{margin:8px 0}
 .chk{flex-direction:row!important;align-items:center;gap:10px}.chk input{width:24px;min-height:24px;flex:none}
@@ -928,39 +933,86 @@ function guiaEdad(p){const b0=bloque(p);
  <tr><td>Subir peso</td>${BLOQUES.slice(1).map(b=>`<td>${b.lento?'cada 2':'cada vez'}</td>`).join('')}</tr></table>
  <p class="small">Todos ganan músculo, pero desde los 45 se gana más lento (en un estudio de 20 semanas: +5 % de masa magra a los 18–28 años contra +1 % a los 45–55; otro con 287 personas no vio diferencia por edad, lo que más cambia es cada persona). Más series semanales dan más músculo (Schoenfeld 2017), con 12–20 como buen rango en jóvenes. Los mayores ganan más con 3 días o más y les cuesta más mantener lo ganado (Bickel 2011). Con la edad se necesita más proteína por comida: 0,24 g/kg a los 22 años contra 0,40 a los 71 (Moore 2015). Guías: ACSM y NSCA. Los cortes de edad son los de la tabla militar; los números exactos de cada tramo son una adaptación de la app.</p></details>`}
 function vGuia(){
- const el=$('#v-guia'),p=perfil(),enC=new Set(Object.values(CH).flatMap(c=>c.l.map(x=>x[0])));
- const otros=Object.keys(EJ).filter(id=>!enC.has(id)),sinEq=otros.filter(id=>!conPeso(id)),conEq=otros.filter(id=>conPeso(id)).sort((a,b)=>orden(a)-orden(b));
- const fila=(id,pre,extra)=>`<details class="lvl"><summary>${pre}${thumb(id)}<span>${esc(EJ[id].n)}<br><span class="small">${mus(id)[0].map(k=>MUS[k]).join(', ')}${extra||''}</span></span></summary><div>${info(id)}</div></details>`;
- el.innerHTML=`<div class="head"><h2>Guía de ejercicios</h2></div>
+ const el=$('#v-guia'),p=perfil();
+ el.innerHTML=`<div class="head"><h2>Guía y consejos</h2></div>
  ${guiaEdad(p)}
  <div class="note"><b>El plan a largo plazo.</b> Se entrena en ciclos que se repiten (4 a 7 semanas según la edad): subes peso o etapa cuando completas todo, y la última semana es de descarga (menos series y algo menos de peso) para recuperar. Así se avanza durante meses sin estancarse ni lesionarse. Los días sin jaula usa "Sin equipo", y el desafío de 28 días es un extra.</div>
  <div class="note"><b>¿Hay que elongar?</b> <b>Antes:</b> lo que sirve es un calentamiento en movimiento (5–6 min) y unas series livianas del primer ejercicio; mejora la fuerza y el rendimiento. Las elongaciones quietas largas antes de entrenar le quitan algo de fuerza (alrededor de 5 % si duran 60 s o más por músculo); si te gustan, que sean cortas (menos de 30 s) y sigue con movimiento. <b>Después:</b> elongar no evita el dolor muscular del día siguiente (revisión Cochrane), pero con el cuerpo caliente es el mejor momento para ganar flexibilidad. Por eso la vuelta a la calma es opcional y corta.</div>
  <div class="note"><b>¿En qué orden se entrena?</b> Primero los ejercicios con barra, que son los más pesados y técnicos, cuando estás fresco. Después peso corporal y pesa rusa, luego poleas y al final abdomen y agarre. Siempre parte calentando.</div>
- <h3 class="sec">Calistenia en 3 etapas</h3>
- <p class="small" style="font-size:15px">Todos parten en <b>Base</b> para aprender la técnica. <b>Mantener</b> es el ejercicio clásico, para quedarse un buen tiempo. <b>Más</b> es para cuando ya lo dominas. Cuando completas todas las series con la meta dos sesiones seguidas, la app te propone subir.</p>
- ${Object.entries(CH).map(([c,ch])=>{const lv=p?nivel(p,c):-1;return `<section class="chain"><h3>${ch.n}</h3>${ch.l.map(([id,r],k)=>fila(id,`<span class="dot" style="background:${ECOL[k]}"></span>`,` · <b>${ETAPA[k]}</b> · meta ${r} ${EJ[id].u||'reps'} por serie`).replace('</summary>',k===lv?`<span class="cur">${esc(p.nombre)}</span></summary>`:'</summary>')).join('')}</section>`}).join('')}
- <h3 class="sec">Sin equipo</h3>
- <section class="chain">${sinEq.map(id=>fila(id,'')).join('')}</section>
- <h3 class="sec">Con barra, pesa rusa y poleas</h3>
- <section class="chain">${conEq.map(id=>fila(id,'')).join('')}</section>`;
+ <div class="note"><b>Calistenia en 3 etapas.</b> Todos parten en <b>Base</b> para aprender la técnica. <b>Mantener</b> es el ejercicio clásico, para quedarse un buen tiempo. <b>Más</b> es para cuando ya lo dominas. Cuando completas todas las series con la meta dos sesiones seguidas, la app te propone subir. Cada ejercicio trae su botón <b>Cómo hacerlo</b> en la pantalla Hoy.</div>
+ <div class="note"><b>Peso y medidas.</b> Pésate siempre a la misma hora (en la mañana, antes de comer) y una vez por semana: el peso sube y baja hasta 1–2 kg de un día a otro por agua y comida. Si estás ganando músculo, la cintura dice más que la balanza: el peso puede subir mientras la cintura baja.</div>`;
 }
 
-let ejSel=null;
+let ejSel=null,histTab='ent',medSel='cintura';
 function vHist(){
  const el=$('#v-hist'),p=perfil();
  if(!p){el.innerHTML='<div class="empty">Agrega una persona en Familia.</div>';return}
+ const tabs=`<div class="seg seg2" role="group" aria-label="Qué ver"><button data-ht="ent" aria-pressed="${histTab==='ent'}">Entrenamiento</button><button data-ht="cuerpo" aria-pressed="${histTab==='cuerpo'}">Peso y medidas</button></div>`;
+ if(histTab==='cuerpo'){vCuerpo(el,p,tabs);return}
  const ss=S.sesiones.filter(s=>s.perfilId===p.id).sort((a,b)=>b.ts-a.ts),mes=hoy().slice(0,7);
  const semanas=new Set(ss.map(s=>{const d=new Date(s.ts);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}));
  let racha=0;{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));if(!semanas.has(d.getTime()))d.setDate(d.getDate()-7);while(semanas.has(d.getTime())){racha++;d.setDate(d.getDate()-7)}}
  const ids=[...new Set(ss.flatMap(s=>s.items.filter(i=>conPeso(i.id)).map(i=>i.id)))];
  if(!ids.includes(ejSel))ejSel=ids[0]||null;
- el.innerHTML=`<div class="head"><h2>Progreso de ${esc(p.nombre)}</h2></div>
+ el.innerHTML=`<div class="head"><h2>Progreso de ${esc(p.nombre)}</h2></div>${tabs}
  <div class="stat"><div><b>${ss.filter(s=>s.fecha.startsWith(mes)).length}</b><span class="small">sesiones este mes</span></div><div><b>${racha}</b><span class="small">semanas seguidas</span></div><div><b>${ss.length}</b><span class="small">en total</span></div></div>
  ${ids.length?`<label class="field"><span>Peso máximo por sesión en</span><select id="ejsel">${ids.map(i=>`<option value="${i}" ${i===ejSel?'selected':''}>${esc(EJ[i].n)}</option>`).join('')}</select></label><div class="fig"><svg id="chart" role="img" aria-label="Gráfico de progreso"></svg></div>`:''}
  <h3 style="font-size:22px;margin-top:18px">Sesiones</h3>
  ${ss.length?ss.map(s=>`<div class="sess"><div class="t"><span>${fmtF(s.fecha)} · ${s.rutina==='Casa'?'Tonificar':s.modo==='zona'?'Músculo: '+esc(s.rutina):esc(nomR(s.rutina))}</span><button class="small" data-del="${esc(s.id)}" style="min-height:36px">Borrar</button></div><div class="small">${s.items.map(i=>esc(EJ[i.id]?.n||i.id)+' '+(conPeso(i.id)?Math.max(...i.sets.map(x=>+x.kg||0))+' kg':i.sets.map(x=>x.reps).join('/'))).join(' · ')}</div>${s.nota?`<div class="small">“${esc(s.nota)}”</div>`:''}</div>`).join(''):'<div class="empty">Todavía no hay sesiones. ¡La primera es la más importante!</div>'}`;
  drawChart(ss);
 }
+
+const MED=[['cintura','Cintura'],['cadera','Cadera'],['pecho','Pecho'],['brazo','Brazo'],['muslo','Muslo']];
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?Math.round(n*10)/10:null};
+const fN=(n,d=1)=>(Math.round(n*10**d)/10**d).toLocaleString('es-CL',{maximumFractionDigits:d});
+function vCuerpo(el,p,tabs){
+ const M=(p.medidas||[]).slice().sort((a,b)=>a.f<b.f?-1:1),W=M.filter(m=>m.peso),hoyF=hoy(),u=M.find(m=>m.f===hoyF)||{};
+ let hero='';
+ if(W.length){const a=W[0].peso,z=W[W.length-1].peso,d=Math.round((z-a)*10)/10,l=W.length>1?Math.round((z-W[W.length-2].peso)*10)/10:0;
+  const txt=x=>x===0?'estás igual':(x<0?'bajaste ':'subiste ')+fN(Math.abs(x))+' kg';
+  hero=`<div class="stat"><div><b>${fN(z)}</b><span class="small">kg ahora</span></div><div><b class="${d<0?'baja':d>0?'sube':''}">${d===0?'=':(d<0?'−':'+')+fN(Math.abs(d))}</b><span class="small">kg desde el ${fmtF(W[0].f)}</span></div><div><b>${W.length}</b><span class="small">registros</span></div></div>
+  <p class="small" style="font-size:15px;margin:0 0 8px">Desde el inicio ${txt(d)}${W.length>1?'; en el último registro '+txt(l):''}.</p>`}
+ const opts=MED.filter(([k])=>M.some(m=>m[k]));if(opts.length&&!opts.some(([k])=>k===medSel))medSel=opts[0][0];
+ el.innerHTML=`<div class="head"><h2>Progreso de ${esc(p.nombre)}</h2></div>${tabs}${hero}
+ <form class="card" id="medf"><h3 style="font-size:20px;margin:0 0 4px">Anotar peso y medidas</h3><p class="small" style="margin:0 0 6px">Solo el peso es necesario. Las medidas en centímetros, con una huincha.</p>
+ <div class="grid2"><label class="field"><span>Fecha</span><input name="f" type="date" required max="${hoyF}" value="${hoyF}"></label><label class="field"><span>Peso (kg)</span><input name="peso" inputmode="decimal" placeholder="ej. 78,5" value="${u.peso?fN(u.peso):''}"></label></div>
+ <details class="tips"><summary>Medidas (opcional)</summary><div class="grid2">${MED.map(([k,n])=>`<label class="field"><span>${n} (cm)</span><input name="${k}" inputmode="decimal" value="${u[k]?fN(u[k]):''}"></label>`).join('')}</div><p class="small">Cintura a la altura del ombligo; brazo y muslo en la parte más gruesa, siempre del mismo lado.</p></details>
+ <button class="big" type="submit">Guardar</button></form>
+ ${W.length?`<h3 class="sec">Peso (kg)</h3><div class="fig"><svg id="chW" role="img" aria-label="Gráfico del peso en el tiempo"></svg></div>`:'<div class="empty">Anota tu peso de hoy para empezar el gráfico. Lo ideal es una vez por semana.</div>'}
+ ${W.length>1?`<h3 class="sec">Cuánto bajó o subió en cada registro (kg)</h3><div class="leyd"><span><i class="baja-bg"></i>▼ Bajó</span><span><i class="sube-bg"></i>▲ Subió</span></div><div class="fig"><svg id="chD" role="img" aria-label="Gráfico de cambios de peso entre registros"></svg></div>`:''}
+ ${opts.length?`<h3 class="sec">Medidas (cm)</h3><div class="seg seg${Math.min(opts.length,5)}" role="group" aria-label="Medida">${opts.map(([k,n])=>`<button data-med="${k}" aria-pressed="${k===medSel}">${n}</button>`).join('')}</div><div class="fig"><svg id="chM" role="img" aria-label="Gráfico de ${medSel}"></svg></div>`:''}
+ ${M.length?`<h3 class="sec">Registros</h3><div class="tblw"><table class="pt med"><tr><th>Fecha</th><th>Peso</th>${opts.map(([,n])=>`<th>${n}</th>`).join('')}<th></th></tr>${M.slice().reverse().map(m=>`<tr><td>${fmtF(m.f)}</td><td>${m.peso?fN(m.peso):'–'}</td>${opts.map(([k])=>`<td>${m[k]?fN(m[k]):'–'}</td>`).join('')}<td><button class="small" data-delm="${m.f}" style="min-height:36px">${delPend==='m'+m.f?'¿Seguro?':'Borrar'}</button></td></tr>`).join('')}</table></div>`:''}`;
+ if(W.length)chLinea('chW',W.map(m=>({f:m.f,v:m.peso})),'kg');
+ if(W.length>1)chDif('chD',W.slice(1).map((m,i)=>({f:m.f,v:Math.round((m.peso-W[i].peso)*10)/10})));
+ if(opts.length)chLinea('chM',M.filter(m=>m[medSel]).map(m=>({f:m.f,v:m[medSel]})),'cm');
+}
+const ROS={};
+function chBase(id,pts,draw){const svg=$('#'+id);if(ROS[id]){ROS[id].disconnect();delete ROS[id]}if(!svg||!pts.length)return;
+ const fig=svg.parentNode;let tt=fig.querySelector('.tt');if(!tt){tt=document.createElement('div');tt.className='tt';tt.hidden=true;fig.appendChild(tt)}
+ let geo=null;const r=()=>{const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;geo=draw(svg,Wd,H)};
+ const show=x=>{if(!geo)return;let k=0,b=1e9;geo.xs.forEach((v,i)=>{const d=Math.abs(v-x);if(d<b){b=d;k=i}});const hl=svg.querySelector('.hl');if(hl){hl.setAttribute('x1',geo.xs[k]);hl.setAttribute('x2',geo.xs[k]);hl.style.opacity=1}
+  tt.innerHTML=geo.tip(k);tt.hidden=false;const w=tt.offsetWidth,Wd=svg.clientWidth;tt.style.left=Math.min(Wd-w,Math.max(0,geo.xs[k]-w/2))+'px';tt.style.top='-6px'};
+ const hide=()=>{tt.hidden=true;const hl=svg.querySelector('.hl');if(hl)hl.style.opacity=0};
+ svg.onpointermove=e=>{const b=svg.getBoundingClientRect();show(e.clientX-b.left)};svg.onpointerdown=svg.onpointermove;svg.onpointerleave=hide;
+ ROS[id]=new ResizeObserver(r);ROS[id].observe(svg);r()}
+function ejeY(mn,mx,pl,pr,Wd,Y,d){let g='';for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3;g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${fN(v,d)}</text>`}return g}
+function ejeX(pts,X,H,Wd,pr){let g=`<text x="${X(0)}" y="${H-8}" font-size="12" fill="var(--mut)" text-anchor="${pts.length>1?'start':'middle'}">${fmtF(pts[0].f)}</text>`;if(pts.length>1)g+=`<text x="${Math.min(X(pts.length-1),Wd-pr)}" y="${H-8}" text-anchor="end" font-size="12" fill="var(--mut)">${fmtF(pts[pts.length-1].f)}</text>`;return g}
+function chLinea(id,pts,un){chBase(id,pts,(svg,Wd,H)=>{const pl=44,pr=16,pt=34,pb=28;
+ let mn=Math.min(...pts.map(p=>p.v)),mx=Math.max(...pts.map(p=>p.v));const pad=Math.max(1,(mx-mn)*.15);mn=Math.floor(mn-pad);mx=Math.ceil(mx+pad);
+ const X=i=>pl+(pts.length<2?(Wd-pl-pr)/2:i*(Wd-pl-pr)/(pts.length-1)),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/((mx-mn)||1)),dg=mx-mn<6?1:0;
+ let g=ejeY(mn,mx,pl,pr,Wd,Y,dg)+`<line class="hl" y1="${pt}" y2="${H-pb}" stroke="var(--mut)" stroke-dasharray="3 3" style="opacity:0"/>`;
+ g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.v)).join(' ')}" fill="none" stroke="var(--red)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`).join('');
+ const L=pts.length-1;const yl=Math.min(Y(pts[L].v),L?Y(pts[L-1].v):1e9)-14;g+=`<text x="${X(L)}" y="${yl}" text-anchor="${pts.length>1?'end':'middle'}" font-size="13" font-weight="600" fill="var(--ink)">${fN(pts[L].v)} ${un}</text>`+ejeX(pts,X,H,Wd,pr);
+ svg.innerHTML=g;return {xs:pts.map((p,i)=>X(i)),tip:k=>`<b>${fN(pts[k].v)} ${un}</b><br>${fmtF(pts[k].f)}`}})}
+function chDif(id,pts){chBase(id,pts,(svg,Wd,H)=>{const pl=44,pr=16,pt=34,pb=28,m=Math.ceil(Math.max(.5,...pts.map(p=>Math.abs(p.v)))*1.1*2)/2;
+ const n=pts.length,bw=Math.min(36,(Wd-pl-pr)/n-2),X=i=>pl+(i+.5)*(Wd-pl-pr)/n,Y=v=>pt+(H-pt-pb)*(1-(v+m)/(2*m));
+ let g=[-m,-m/2,0,m/2,m].map(v=>`<line x1="${pl}" x2="${Wd-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v>0?'+':v<0?'−':''}${fN(Math.abs(v),2)}</text>`).join('')+`<line class="hl" y1="${pt}" y2="${H-pb}" stroke="var(--mut)" stroke-dasharray="3 3" style="opacity:0"/>`;
+ g+=pts.map((p,i)=>{const y0=Y(0),y1=Y(p.v),h=Math.max(2,Math.abs(y1-y0)),r=Math.min(4,bw/2,h);const x=X(i)-bw/2,top=p.v>=0;
+  const d=top?`M${x} ${y0}V${y0-h+r}Q${x} ${y0-h} ${x+r} ${y0-h}H${x+bw-r}Q${x+bw} ${y0-h} ${x+bw} ${y0-h+r}V${y0}Z`:`M${x} ${y0}V${y0+h-r}Q${x} ${y0+h} ${x+r} ${y0+h}H${x+bw-r}Q${x+bw} ${y0+h} ${x+bw} ${y0+h-r}V${y0}Z`;
+  return `<path d="${d}" class="${p.v>0?'sube':'baja'}-f"/>`}).join('');
+ g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/>`;
+ const L=n-1,pv=pts[L].v;g+=`<text x="${X(L)}" y="${pv>=0?Y(pv)-8:Y(pv)+16}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${pv>0?'+':pv<0?'−':''}${fN(Math.abs(pv))}</text>`+ejeX(pts,X,H,Wd,pr);
+ svg.innerHTML=g;return {xs:pts.map((p,i)=>X(i)),tip:k=>{const v=pts[k].v;return `<b>${v<0?'▼ Bajó ':v>0?'▲ Subió ':'Igual '}${v?fN(Math.abs(v))+' kg':''}</b><br>${fmtF(pts[k].f)}`}}})}
 let ro=null;
 function drawChart(ss){
  const svg=$('#chart');if(ro){ro.disconnect();ro=null}if(!svg||!ejSel)return;
@@ -1142,6 +1194,9 @@ document.addEventListener('click',ev=>{
  if(b.id==='fin'){const hechas=draft.items.some(i=>i.sets.some(s=>s.ok));if(!hechas){b.textContent='Marca al menos una serie con ✓';return}
   const s={id:uid(),perfilId:draft.perfilId,rutina:draft.rutina,modo:draft.modo||'jaula',fecha:hoy(),ts:Date.now(),nota:($('#nota').value||'').slice(0,500),items:draft.items.map(i=>({id:i.id,reps:i.reps,sets:i.sets.map(x=>({kg:+String(x.kg).replace(',','.')||0,reps:+x.reps||0,ok:!!x.ok}))}))};
   try{localStorage.removeItem(dkey(draft.perfilId,draft.modo))}catch(e){}draft=null;put('sesiones',s);go('hist');return}
+ if(d.ht){histTab=d.ht;vHist();return}
+ if(d.med){medSel=d.med;vHist();return}
+ if(d.delm){const p=perfil();if(delPend==='m'+d.delm){delPend=null;put('perfiles',{...p,medidas:(p.medidas||[]).filter(m=>m.f!==d.delm)})}else{delPend='m'+d.delm;b.textContent='¿Seguro?'}return}
  if(d.del){if(delPend===d.del){delPend=null;del('sesiones',d.del)}else{delPend=d.del;b.textContent='¿Seguro?'}return}
  if(d.edit){edit=d.edit;return vFam()}
  if(b.id==='cancel'){edit=null;return vFam()}
@@ -1161,9 +1216,14 @@ document.addEventListener('change',ev=>{
  if(t.dataset.eq){const k=t.dataset.eq,e={...S.equipo};e[k]=t.type==='checkbox'?t.checked:k==='kb'?t.value.slice(0,60):Math.max(0,+t.value||0);if(draft){try{localStorage.removeItem(dkey(draft.perfilId,draft.modo))}catch(x){}}draft=null;putEq(e)}
 });
 document.addEventListener('submit',ev=>{
+ if(ev.target.id==='medf'){ev.preventDefault();const f=new FormData(ev.target),p=perfil();if(!p)return;const fe=String(f.get('f')||hoy()).slice(0,10);
+  const o={f:fe,peso:num(f.get('peso'))};MED.forEach(([k])=>{const v=num(f.get(k));if(v)o[k]=v});
+  if(o.peso&&(o.peso<10||o.peso>300)){flash('Revisa el peso: debe estar en kilos.');return}if(!o.peso)delete o.peso;
+  if(Object.keys(o).length<2){flash('Anota al menos el peso o una medida.');return}
+  const M=(p.medidas||[]).filter(m=>m.f!==fe);M.push(o);put('perfiles',{...p,medidas:M});flash('Guardado ✓');return}
  const esYo=ev.target.id==='pfyo';if(ev.target.id!=='pf'&&!esYo)return;ev.preventDefault();const f=new FormData(ev.target);
  const old=esYo?S.perfiles.find(x=>x.id===yo)||null:edit?S.perfiles.find(x=>x.id===edit):null;
- const p={id:old?old.id:uid(),nombre:String(f.get('nombre')).trim().slice(0,30),edad:Math.min(100,Math.max(3,+f.get('edad')||30)),objetivo:f.get('objetivo'),nivel:f.get('nivel'),tipo:f.get('tipo')==='cali'?'cali':'mixto',sexo:['h','m'].includes(f.get('sexo'))?f.get('sexo'):'',dias:Math.min(6,Math.max(2,+f.get('dias')||3)),reto:(old&&old.reto)||null,limites:String(f.get('limites')||'').trim().slice(0,80),niveles:(old&&old.niveles)||{},pin:(old&&old.pin)||null,etapa:old?(old.etapa||'A'):(['intermedio','avanzado'].includes(f.get('nivel'))?'B':'A'),creado:old?old.creado:Date.now()};
+ const p={id:old?old.id:uid(),nombre:String(f.get('nombre')).trim().slice(0,30),edad:Math.min(100,Math.max(3,+f.get('edad')||30)),objetivo:f.get('objetivo'),nivel:f.get('nivel'),tipo:f.get('tipo')==='cali'?'cali':'mixto',sexo:['h','m'].includes(f.get('sexo'))?f.get('sexo'):'',dias:Math.min(6,Math.max(2,+f.get('dias')||3)),reto:(old&&old.reto)||null,limites:String(f.get('limites')||'').trim().slice(0,80),niveles:(old&&old.niveles)||{},pin:(old&&old.pin)||null,etapa:old?(old.etapa||'A'):(['intermedio','avanzado'].includes(f.get('nivel'))?'B':'A'),creado:old?old.creado:Date.now(),medidas:(old&&old.medidas)||[]};
  if(!esYo)edit=null;cur=p.id;ls.set('ent-cur',cur);draft=null;modoPid=null;try{localStorage.removeItem(dkey(p.id,'jaula'));localStorage.removeItem(dkey(p.id,'casa'))}catch(e){}
  if(esYo){yo=p.id;ls.set('ent-yo',yo);if(!old)pad={target:'p:'+p.id,fase:'crear',buf:'',first:'',err:''}}
  put('perfiles',p);go('hoy');
