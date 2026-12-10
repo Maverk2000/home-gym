@@ -76,6 +76,9 @@ details.objm{margin:8px 0 4px;font-size:15px}details.objm summary{cursor:pointer
 .calci b{white-space:nowrap}
 .filebtn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;border:1.5px dashed var(--line);font-weight:600;cursor:pointer}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
 .note.resp{display:flex;align-items:center;gap:10px;justify-content:space-between}.note.resp button{min-height:40px;flex:none}
+.exbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px}.exbt{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;text-align:center;white-space:nowrap}.exbt[aria-expanded=true]{border-color:var(--blue);color:var(--blue)}a.exbt{color:var(--red)}
+.expan{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 4px}.expan[hidden]{display:none!important}
+.setbtns{display:flex;gap:8px}.setbtns .addset{flex:1}.setbtns .addset:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -631,10 +634,11 @@ function vHoy(){
   <div class="exb">${it.why&&!up?`<p class="small why">${esc(it.why)}</p>`:''}<div class="mus">${musTxt(it.id)}</div>
   ${it.chain?`<div class="stages" aria-label="Etapa">${CH[it.chain].l.map((x,k)=>`<button class="st" data-ch="${it.chain}" data-lv="${k}" aria-pressed="${k===it.lv}"><i style="background:${ECOL[k]}"></i>${ETAPA[k]}</button>`).join('')}</div>`:''}
   ${up?`<div class="up"><span>¡Lo lograste dos sesiones seguidas! Ya puedes pasar a <b>${esc(EJ[CH[it.chain].l[it.lv+1][0]].n)}</b>.</span><button data-ch="${it.chain}" data-lv="${it.lv+1}">Subir de etapa</button></div>`:''}
-  <details><summary>Cómo hacerlo · video · músculos</summary>${info(it.id)}${e.t==='barra'?'<p style="margin:10px 0 0"><b>Carga por lado:</b> '+ladoTxt(+it.sets[0].kg,+S.equipo[barraDe(p)])+'</p>':''}</details>
-  <div class="set sh${w?'':' nw'}" aria-hidden="true"><span>Serie</span>${w?'<span>kg</span>':''}<span>${u}</span><span></span></div>
+  <div class="exbtns"><button class="exbt" data-pan="c${ii}" aria-expanded="false">Cómo hacerlo</button><a class="exbt" href="${vidURL(it.id)}" target="_blank" rel="noopener">▶ Video</a><button class="exbt" data-pan="m${ii}" aria-expanded="false">Músculos</button></div>
+  <div class="expan" id="pc${ii}" hidden><p style="margin:0">${esc(e.cue)}</p>${e.t==='barra'?'<p style="margin:10px 0 0"><b>Carga por lado:</b> '+ladoTxt(+it.sets[0].kg,+S.equipo[barraDe(p)])+'</p>':''}</div><div class="expan" id="pm${ii}" hidden>${cuerpo(it.id)}</div>
+  <div class="set sh${w?'':' nw'}" aria-hidden="true"><span>Serie</span>${w?'<span>kg</span>':''}<span>${u==='s'?'segundos':u}</span><span></span></div>
   ${it.sets.map((s,si)=>`<div class="set${w?'':' nw'}"><span class="n">${si+1}</span>${w?`<input inputmode="decimal" aria-label="Serie ${si+1}, kg" data-i="${ii}" data-s="${si}" data-f="kg" value="${esc(s.kg)}">`:''}<input inputmode="numeric" aria-label="Serie ${si+1}, ${u}" data-i="${ii}" data-s="${si}" data-f="reps" value="${esc(s.reps)}"><button class="ok" data-i="${ii}" data-s="${si}" aria-pressed="${s.ok}" aria-label="Serie ${si+1} hecha">✓</button></div>`).join('')}
-  <button class="addset" data-add="${ii}">+ serie</button></div></article>`}).join('')+
+  <div class="setbtns"><button class="addset" data-rem="${ii}" ${it.sets.length>1?'':'disabled'} aria-label="Quitar una serie">− serie</button><button class="addset" data-add="${ii}" aria-label="Agregar una serie">+ serie</button></div></div></article>`}).join('')+
  `${calCard(p,'calma')}<label class="field"><span>Notas de la sesión (cómo te sentiste, molestias…)</span><textarea id="nota" rows="2">${esc(draft.nota||'')}</textarea></label><button class="big" id="fin">Terminar y guardar sesión</button>`;
 }
 function ladoTxt(kg,bw){const {plates,resto}=porLado(kg,bw);return (plates.length?plates.map(kgS).join(' + ')+' kg':'barra sola ('+kgS(bw)+' kg)')+(resto>0.01?' (no alcanza exacto con tus discos)':'')}
@@ -1129,6 +1133,8 @@ document.addEventListener('click',ev=>{
   if(s.ok&&nok===it.sets.length){const nx=draft.items.findIndex((x,k)=>k>ii&&!x.sets.every(y=>y.ok));draft.ab=(draft.ab||[]).filter(k=>k!==ii);if(nx>=0&&!draft.ab.includes(nx))draft.ab.push(nx);saveDraft();vHoy();const t=$('#ex'+(nx>=0?nx:ii));if(t)setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),60);return}
   if(ex){ex.classList.toggle('done',nok===it.sets.length);const o=ex.querySelector('.ord');if(o)o.textContent=nok===it.sets.length?'✓':ii+1}saveDraft();pintaAvance();return}
  if(d.tog!=null&&draft){const i=+d.tog,a=draft.ab||[];draft.ab=a.includes(i)?a.filter(x=>x!==i):[...a,i];saveDraft();const ex=$('#ex'+i);if(ex){ex.classList.toggle('open',draft.ab.includes(i));b.setAttribute('aria-expanded',draft.ab.includes(i))}return}
+ if(d.pan){const pn=document.getElementById('p'+d.pan),abre=pn.hidden,ii=d.pan.slice(1);for(const k of ['c','m']){const x=document.getElementById('p'+k+ii);if(x)x.hidden=true;const bt=document.querySelector(`[data-pan="${k}${ii}"]`);if(bt)bt.setAttribute('aria-expanded','false')}pn.hidden=!abre;b.setAttribute('aria-expanded',String(abre));return}
+ if(d.rem){const it=draft.items[+d.rem];if(it.sets.length>1){it.sets.pop();saveDraft();vHoy();pintaAvance()}return}
  if(d.add){const it=draft.items[+d.add];it.sets.push({...it.sets[it.sets.length-1],ok:false});saveDraft();return vHoy()}
  if(b.id==='swap'){const p=perfil();draft=nuevoDraft(p,draft.rutina==='B1'?'B2':'B1','jaula');saveDraft();return vHoy()}
  if(d.etapa){const p=perfil();if(!p)return;draft=null;try{localStorage.removeItem(dkey(p.id,'jaula'))}catch(e){}
