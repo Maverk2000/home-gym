@@ -346,6 +346,7 @@ nav.tabs button[aria-current=page]{color:var(--red)}
 nav.tabs button{font-size:11px}
 .dley .wtop svg{width:64px;height:64px;flex:none}
 .seg3d{grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0}.seg3d button{font-size:13px;padding:0 2px}.seg3m{grid-template-columns:repeat(3,minmax(0,1fr))}.seg3m button{font-size:13px;padding:0 2px}
+.fzr{display:grid;grid-template-columns:1.5fr .8fr .9fr 44px;gap:6px;align-items:center;margin-bottom:6px}.fzr select,.fzr input{width:100%;min-width:0;margin:0}.fzh{margin-bottom:2px}.fzr button{padding:0;min-height:40px}
 .sday{padding:12px 14px}.sday h4{margin:0 0 6px;font-size:15px}.sit{display:flex;width:100%;gap:8px;align-items:center;text-align:left;background:none;border:0;padding:6px 0;min-height:40px;color:inherit;font:inherit}.sit .small{min-width:72px}.sit[aria-expanded=true] b{color:var(--acc,#d33)}
 .plato{display:block;width:min(200px,60vw);margin:6px auto 10px}.plato text{font-size:13px;font-weight:700;fill:#fff;text-anchor:middle}
 .pl0{fill:var(--line)}.plV{fill:#1f7a46}.plP{fill:#b4442c}.plC{fill:#b07800}.plG{fill:#e0a100;stroke:var(--card);stroke-width:3}
@@ -1254,6 +1255,7 @@ function vFam(){
  el.innerHTML=`<h2 class="ttl">Personas</h2>
  <div class="note small">Aquí aparecen todas las personas que usan Home Gym <b>en este celular</b>. Quien olvide su PIN: toca <b>Resetear PIN</b> y al entrar crea uno nuevo.</div>
  <div class="perss">${S.perfiles.map(fila).join('')||'<div class="empty">Aún no hay personas.</div>'}</div>
+ ${famUI()}
  ${form?`<form class="card" id="pf"><h3 style="font-size:22px">${edit?'Editar a '+esc(p.nombre):'Agregar persona'}</h3>${edit?'':'<p class="small" style="margin:0">Para quien no tiene celular propio (por ejemplo, los niños). Al entrar responderá su cuestionario.</p>'}
 ${camposPerfil(p)}
  <button class="big" type="submit">${edit?'Guardar cambios':'Agregar'}</button><button type="button" id="cancel" style="width:100%;margin-top:8px">Cancelar</button></form>`:`<button data-famadd="1" style="width:100%;margin-top:12px">+ Agregar persona sin celular</button>`}
@@ -1735,13 +1737,27 @@ const nIng=id=>(INGM[id]||[id,id])[1];
 function cant(id,porc){const u=(INGM[id]||[])[3];if(!u)return '';const v=porc*u[0];
  if(u[1]==='g'){const g=Math.round(v/10)*10;return g>=1000?fN(Math.round(g/100)/10)+' kg':g+' g'}
  const r=Math.round(v*2)/2,n=r<=0?.5:r;return fN(n)+' '+(n>1?(u[2]||u[1]):u[1])}
-const FAM5=[{id:'g-mu',nombre:'Mujer 48',edad:48,sexo:'m'},{id:'g-h1',nombre:'Hombre 48',edad:48,sexo:'h'},{id:'g-h2',nombre:'Hombre 20',edad:20,sexo:'h'},{id:'g-ad',nombre:'Adolescente 16',edad:16,sexo:'h'},{id:'g-ni',nombre:'Niño 12',edad:12}];
-function comModo(){const m=ls.get('ent-comen-modo','fam5');return m==='yo'&&perfil()?'yo':m==='reg'?'reg':'fam5'}
-function comPool(){const m=comModo();return m==='yo'?[perfil()]:m==='fam5'?FAM5:S.perfiles.filter(x=>+x.edad>=3)}
-function comKey(){return comModo()==='fam5'?'ent-comen-f5':'ent-comen'}
-function comensales(){if(comModo()==='yo')return comPool();const sel=ls.get(comKey(),null),P=comPool();return sel?P.filter(x=>sel.includes(x.id)):P}
-function comUI(){const m=comModo(),p=perfil();return `<div class="seg seg3m" role="group" aria-label="Para quién cocinas" style="margin-top:10px">${[p&&['yo','Solo '+(p.id===yo?'yo':p.nombre)],['fam5','Familia de 5'],['reg','Registrados']].filter(Boolean).map(([k,t])=>`<button data-rmodo="${k}" aria-pressed="${m===k}">${esc(t)}</button>`).join('')}</div>
- ${m==='yo'?`<p class="small" style="margin:8px 0 12px">Porciones calculadas para ${esc(p.nombre)}, según su edad, peso y objetivo.</p>`:`<div class="rcom"><span class="small">Comen:</span>${comPool().map(x=>`<button class="rch" data-rcom="${esc(x.id)}" aria-pressed="${comensales().some(c=>c.id===x.id)}">${esc(x.nombre)}</button>`).join('')}</div>`}`}
+/* Composición familiar (se edita en Personas) */
+const ROL={mama:['Mamá','m'],papa:['Papá','h'],hijo:['Hijo','h'],hija:['Hija','m'],abuela:['Abuela','m'],abuelo:['Abuelo','h'],otra:['Otra mujer','m'],otro:['Otro hombre','h']};
+const FAMDEF=[{id:'f1',rol:'mama',edad:48},{id:'f2',rol:'papa',edad:48},{id:'f3',rol:'hijo',edad:20},{id:'f4',rol:'hijo',edad:16},{id:'f5',rol:'hijo',edad:12}];
+function famGet(){const F=ls.get('ent-familia',null);return Array.isArray(F)&&F.length?F:FAMDEF.map(x=>({...x}))}
+function famComp(){const F=famGet(),n={},tot={};F.forEach(x=>tot[x.rol]=(tot[x.rol]||0)+1);
+ return F.map(x=>{const R=ROL[x.rol]||ROL.otro;n[x.rol]=(n[x.rol]||0)+1;return {id:'g-'+x.id,nombre:R[0]+(tot[x.rol]>1?' '+n[x.rol]:''),edad:+x.edad||30,sexo:R[1],medidas:x.peso?[{f:'2000-01-01',peso:+x.peso}]:[]}})}
+function comModo(){const m=ls.get('ent-comen-modo','fam');return m==='yo'&&perfil()?'yo':m==='pers'||m==='reg'?'pers':'fam'}
+function comPool(){const m=comModo();return m==='yo'?[perfil()]:m==='fam'?famComp():S.perfiles.filter(x=>+x.edad>=3)}
+function comKey(){return 'ent-comen'}
+function comensales(){const m=comModo();if(m!=='pers')return comPool();const sel=ls.get('ent-comen',null),P=comPool();return sel?P.filter(x=>sel.includes(x.id)):P}
+function comUI(){const m=comModo(),p=perfil();return `<div class="seg seg3m" role="group" aria-label="Para quién cocinas" style="margin-top:10px">${[p&&['yo','Solo '+(p.id===yo?'yo':p.nombre)],['fam','Familia'],['pers','Personalizar']].filter(Boolean).map(([k,t])=>`<button data-rmodo="${k}" aria-pressed="${m===k}">${esc(t)}</button>`).join('')}</div>
+ ${m==='yo'?`<p class="small" style="margin:8px 0 12px">Porciones calculadas para ${esc(p.nombre)}, según su edad, peso y objetivo.</p>`:m==='fam'?`<p class="small" style="margin:8px 0 12px">${famComp().map(x=>esc(x.nombre)+' ('+x.edad+')').join(' · ')}${admin?' <button class="lnk small" data-go="fam" style="font-size:13px">✏️ Cambiar</button>':''}</p>`:`<div class="rcom"><span class="small">Comen:</span>${comPool().map(x=>`<button class="rch" data-rcom="${esc(x.id)}" aria-pressed="${comensales().some(c=>c.id===x.id)}">${esc(x.nombre)}</button>`).join('')}</div>`}`}
+function famUI(){const F=famGet();return `<div class="card fzc"><h3 style="margin:0 0 4px">👨‍👩‍👧‍👦 Composición familiar</h3><p class="small" style="margin:0 0 10px">Con esto se arman el menú de la semana y las cantidades de las recetas (opción <b>Familia</b> en Dieta). El peso es opcional y afina las porciones.</p>
+ <div class="fzr fzh small"><span>Quién</span><span>Edad</span><span>Peso kg</span><span></span></div>
+ ${F.map((x,i)=>`<div class="fzr"><select data-fz="rol" data-i="${i}" aria-label="Quién">${Object.entries(ROL).map(([k,v])=>`<option value="${k}"${x.rol===k?' selected':''}>${v[0]}</option>`).join('')}</select><input type="number" inputmode="numeric" min="1" max="110" data-fz="edad" data-i="${i}" value="${esc(x.edad||'')}" aria-label="Edad"><input type="number" inputmode="decimal" min="10" max="250" step="0.1" data-fz="peso" data-i="${i}" value="${esc(x.peso||'')}" placeholder="—" aria-label="Peso en kilos (opcional)"><button type="button" class="small" data-fzdel="${i}" aria-label="Quitar"${F.length<2?' disabled':''}>✕</button></div>`).join('')}
+ <button type="button" class="small" data-fzadd="1" style="margin-top:8px">+ Agregar integrante</button></div>`}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.fz)return;const F=famGet(),i=+t.dataset.i,k=t.dataset.fz;if(!F[i])return;
+ if(k==='rol')F[i].rol=ROL[t.value]?t.value:'otro';else{const v=parseFloat(String(t.value).replace(',','.'));F[i][k]=k==='edad'?(v>=1&&v<=110?Math.round(v):F[i].edad):(v>=10&&v<=250?Math.round(v*10)/10:null)}
+ ls.set('ent-familia',F);vFam()});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fzadd],[data-fzdel]');if(!b)return;const F=famGet();
+ if(b.dataset.fzadd)F.push({id:Date.now().toString(36),rol:'hijo',edad:10});else if(F.length>1)F.splice(+b.dataset.fzdel,1);ls.set('ent-familia',F);vFam()});
 function vRefri(el){const s=new Set(ls.get('ent-refri',[])),C=comensales(),N=C.length;
  const est=REC.map(r=>{const falt=r[5].filter(q=>!tiene(q,s));return {r,falt}}).filter(x=>rFil==='todas'||x.r[3].includes(rFil));
  const ya=est.filter(x=>!x.falt.length),f1=est.filter(x=>x.falt.length===1),f2=est.filter(x=>x.falt.length===2);
