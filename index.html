@@ -344,6 +344,14 @@ nav.tabs button[aria-current=page]{color:var(--red)}
 .tagok{font-size:12px;font-weight:700;color:var(--g);white-space:nowrap}
 .dprox{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 14px}.dprox svg{width:96px;height:96px}.dprox h2{margin:4px 0 0}.dprox p{margin:0}.dtag{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
 nav.tabs button{font-size:11px}
+.dley .wtop svg{width:64px;height:64px;flex:none}
+.seg3d{grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
+.plato{display:block;width:min(200px,60vw);margin:6px auto 10px}.plato text{font-size:13px;font-weight:700;fill:#fff;text-anchor:middle}
+.pl0{fill:var(--line)}.plV{fill:#1f7a46}.plP{fill:#b4442c}.plC{fill:#b07800}.plG{fill:#e0a100;stroke:var(--card);stroke-width:3}
+.dfil{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.df{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.2}.df b{font-family:Oswald,sans-serif;font-size:24px}.dic{font-size:22px}
+.df.P{border-left:4px solid #b4442c}.df.V{border-left:4px solid #1f7a46}.df.C{border-left:4px solid #b07800}.df.G{border-left:4px solid #e0a100}
+.dtot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.dtot>div:first-child{grid-column:1/-1}.dtot>div{display:flex;flex-direction:column;background:var(--bg);border-radius:12px;padding:8px}.dtot b{font-size:15px}
+.dgu ul{margin:6px 0 0;padding-left:18px}.dex p{margin:6px 0}
 </style>
 
 <script>
@@ -1420,6 +1428,7 @@ document.addEventListener('click',ev=>{
  if(d.admpin){pad={target:'admin',fase:'crear',buf:'',first:'',err:''};return render()}
  if(d.go){if(d.nuevo){yo=null;ls.set('ent-yo',null)}return go(d.go)}
  if(d.p){cur=d.p;ls.set('ent-cur',cur);draft=null;return render()}
+ if(d.com){const p=perfil();if(p)ls.set('ent-com-'+p.id,+d.com);return vDieta()}
  if(d.modo){if(d.modo==='zona'&&!ls.get('ent-zona',null))return go('mus');setModo(d.modo);draft=null;retoSel=null;retoVista='inicio';return vHoy()}
  if(d.envp)return respaldar(false,[d.envp]);
  if(b.id==='opcResp'){opcMsg='';return respaldar(false)}
@@ -1606,8 +1615,41 @@ function vIni(){const el=$('#v-ini');if(!el)return;const p=perfil();
  ${rutinas}${wmet.replace(/<div class="wmeta"><div><b>Rutina Avanzada<\/b>.*?<\/i><\/div><\/div>/,'').replace(/<div class="card wmetas"><b class="small">TUS METAS<\/b><\/div>/,'')}`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-qstart]');if(!b)return;const p=perfil();if(!p)return;qz={pid:p.id,i:0,a:qPre(p)};render()},true);
 
-function vDieta(){const el=$('#v-dieta');if(!el)return;const F=[['🧊','Con lo que tienes en el refri','Anotas lo que hay y te sugerimos qué preparar.'],['🛒','Lista de compras semanal','Lo que conviene comprar para la semana según tu objetivo.'],['🍽️','Porciones a tu medida','Cuánta proteína, verdura y carbohidrato en cada comida.']];
- el.innerHTML=`<div class="dprox"><span class="dtag">PRÓXIMAMENTE</span>${pesiSVG('feliz')}<h2>Dieta en construcción</h2><p class="small">Estamos preparando esta sección. Muy pronto vas a poder:</p></div><div class="ruts">${F.map(([i,t,d])=>`<div class="rut"><span class="ri" aria-hidden="true">${i}</span><div><b>${t}</b><span class="small">${d}</span></div></div>`).join('')}</div>`}
+function vDieta(){const el=$('#v-dieta');if(!el)return;const p=perfil();
+ const ley=`<div class="wid dley"><div class="wtop">${pesiSVG('fiesta')}<div class="wmsg"><b>Ni nutrias ni mapaches: la mejor cámara son tus ojos y tu experiencia.</b></div></div><p class="small" style="margin:0">Una foto no ve el aceite, la salsa ni el tamaño real del plato. En un estudio de los NIH (2026), las apps que calculan con fotos se quedaron cortas en cerca de un tercio de las calorías. Tu mano siempre va contigo y es proporcional a tu cuerpo: por eso medimos con ella.</p></div>`;
+ const prox=`<h3 class="sec">Próximamente</h3><div class="ruts">${[['🧊','Con lo que tienes en el refri','Marcas lo que hay y te sugerimos recetas simples.'],['🛒','Lista de compras semanal','Lo que conviene comprar según tu plan y la familia.']].map(([i,t,d])=>`<div class="rut lock"><span class="ri" aria-hidden="true">${i}</span><div><b>${t}</b><span class="small">${d}</span></div></div>`).join('')}</div>`;
+ if(!p){el.innerHTML=ley+prox;return}
+ const e=+p.edad||30,g=grupo(e),nom=esc(p.nombre);
+ if(e<13){el.innerHTML=`${ley}<div class="card"><h3 style="margin:0 0 6px">El plato de ${nom}</h3><p style="margin:0">A su edad no se cuentan calorías ni se hace dieta. Su propia mano es la medida, porque crece con ella. En cada comida:</p>${filasD({P:1,V:1,C:1,G:1})}<p class="small">Más fruta, leche o yogur, y agua en vez de bebidas azucaradas.</p></div>${guiasD()}${ejD()}${prox}`;return}
+ const W=(p.medidas||[]).filter(x=>x.peso).sort((a,b)=>a.f<b.f?-1:1),u=W[W.length-1],peso=u?u.peso:null;
+ const sx=p.sexo||(peso&&peso>=75?'h':'m'),H=sx==='h';
+ let D={P:H?8:4,V:H?8:4,C:H?8:4,G:H?8:4};const ob=p.objetivo,menor=e<18;
+ if(peso&&(H?peso>100:peso>85)){D.C+=1;D.G+=1}if(peso&&(H?peso<65:peso<52)){D.C-=1;D.G-=1}
+ if(!menor&&ob==='peso'){D.C-=2;D.G-=1}
+ if(['musculo','fuerza'].includes(ob)){D.C+=2;D.G+=1}if(ob==='cardio')D.C+=1;
+ if((+p.dias||3)>=5)D.C+=1;if(e>=65)D.C-=1;
+ const nc=Math.min(5,Math.max(3,+ls.get('ent-com-'+p.id,4)||4)),b=bloque(p),metaP=peso&&b?Math.round(b.prot*peso*4/5)*5:null;if(metaP)D.P=Math.max(3,Math.round(metaP/25));
+ const pm={};for(const k in D){pm[k]=Math.max(.5,Math.round(D[k]/nc*2)/2);D[k]=pm[k]*nc}
+ const kc=[D.P*100+D.V*20+D.C*100+D.G*60,D.P*150+D.V*30+D.C*140+D.G*100].map(x=>Math.round(x/50)*50);
+ const protD=[Math.round(D.P*20),Math.round(D.P*30)];
+ let aj='';if(W.length>=2){const ult=W[W.length-1],ref=[...W].reverse().find(x=>(new Date(ult.f)-new Date(x.f))/864e5>=14);if(ref){const sem=(new Date(ult.f)-new Date(ref.f))/6048e5,r=(ult.peso-ref.peso)/sem;
+  const txt=ob==='peso'?(r>-.2?'Tu peso casi no ha bajado en las últimas semanas: quita <b>1 mano de carbohidrato</b> al día (o 1 pulgar de grasa) y revisa en 2 semanas.':r<-1?'Estás bajando más de 1 kg por semana: es mucho. Agrega <b>1 mano de carbohidrato</b> al día para no perder músculo.':'Vas bajando a buen ritmo ('+fN(Math.round(-r*10)/10)+' kg por semana). ¡Sigue igual!'):['musculo','fuerza'].includes(ob)?(r<.1?'Tu peso no sube: agrega <b>1 mano de carbohidrato y 1 pulgar de grasa</b> al día y revisa en 2 semanas.':r>.5?'Estás subiendo rápido: quita 1 pulgar de grasa al día para que sea más músculo que grasa.':'Vas subiendo a buen ritmo. ¡Sigue igual!'):'';
+  if(txt)aj=`<div class="al"><span class="ali" aria-hidden="true">📈</span><span class="alt">${txt}</span></div>`}}
+ el.innerHTML=`${ley}${!peso?'<div class="al"><span class="ali" aria-hidden="true">⚖️</span><span class="alt">Registra tu peso para ajustar mejor tus porciones.</span><button class="small" data-ht="cuerpo" data-v2="hist">Registrar</button></div>':''}${aj}
+ <div class="card"><div class="row2"><h3 style="margin:0">Tu plato</h3><span class="small">${esc(OBJ[ob]||'')}</span></div>
+ <div class="seg seg3d" role="group" aria-label="Comidas al día">${[3,4,5].map(n=>`<button data-com="${n}" aria-pressed="${n===nc}">${n} comidas</button>`).join('')}</div>
+ ${platoSVG()}<p class="small c" style="margin:0 0 4px">En cada comida:</p>${filasD(pm)}
+ <div class="dtot"><div><span class="small">En el día</span><b>${fN(D.P)} ✋ · ${fN(D.V)} ✊ · ${fN(D.C)} 🤲 · ${fN(D.G)} 👍</b></div><div><span class="small">Equivale a</span><b>${fN(kc[0])}–${fN(kc[1])} kcal</b></div><div><span class="small">Proteína</span><b>${protD[0]}–${protD[1]} g</b>${metaP?`<span class="small">tu meta: ~${metaP} g</span>`:''}</div></div>
+ <p class="small" style="margin:8px 0 0">Las calorías son un rango a propósito: nadie, ni una app, sabe la cifra exacta. Lo que manda es tu peso en Progreso: revísalo cada 2 semanas y ajusta de a 1 mano o 1 pulgar.${menor?' A tu edad no hacemos dieta para bajar: el foco es comer bien y entrenar.':''}</p></div>
+ ${ejD()}${guiasD()}
+ <p class="small">Es una guía general. Con diabetes, embarazo, enfermedad renal u otra condición, pide tu plan a un nutricionista.</p>${prox}`}
+function filasD(m){const L=[['P','✋','palma','palmas','de proteína'],['V','✊','puño','puños','de verduras'],['C','🤲','mano en cuenco','manos en cuenco','de carbohidratos'],['G','👍','pulgar','pulgares','de grasas']];
+ return `<div class="dfil">${L.map(([k,i,s,pl,t])=>`<div class="df ${k}"><span class="dic" aria-hidden="true">${i}</span><b>${fN(m[k])}</b><span>${m[k]>1?pl:s} ${t}</span></div>`).join('')}</div>`}
+function platoSVG(){return `<svg class="plato" viewBox="0 0 200 200" role="img" aria-label="Plato: mitad verduras, un cuarto proteína, un cuarto carbohidratos y un poco de grasa"><circle cx="100" cy="100" r="96" class="pl0"/><path d="M100 100V12A88 88 0 0 0 100 188Z" class="plV"/><path d="M100 100V12A88 88 0 0 1 188 100Z" class="plP"/><path d="M100 100H188A88 88 0 0 1 100 188Z" class="plC"/><circle cx="168" cy="36" r="13" class="plG"/><text x="52" y="104">Verduras</text><text x="140" y="70">Proteína</text><text x="140" y="140">Carbos</text></svg>`}
+function ejD(){const G=[['✋ Proteína (1 palma ≈ 20–30 g)','Pechuga o trutro de pollo, carne magra, pescado, jurel o atún en tarro, 2 huevos, quesillo, yogur proteico, tofu. Las legumbres (porotos, lentejas, garbanzos) aportan proteína y también carbohidrato: 1 taza cuenta como ½ palma + 1 mano.'],['✊ Verduras (1 puño ≈ 1 taza)','Ensalada chilena, lechuga, repollo, tomate, zanahoria, zapallo italiano, porotos verdes, brócoli, betarraga. Mientras más colores, mejor.'],['🤲 Carbohidratos (1 mano ≈ ½ taza cocida)','Arroz, fideos, papas, choclo, avena, quínoa, legumbres. ½ marraqueta ≈ 1 mano. 1 fruta mediana ≈ 1 mano.'],['👍 Grasas (1 pulgar ≈ 1 cucharada)','Aceite de oliva o canola, palta (¼ ≈ 1 pulgar), nueces, almendras, maní, semillas. Ojo: el aceite de cocinar también cuenta.']];
+ return `<h3 class="sec">Qué cuenta como…</h3>${G.map(([t,d])=>`<details class="tips dex"><summary>${t}</summary><p class="small">${d}</p></details>`).join('')}`}
+function guiasD(){return `<div class="card dgu"><b>Lo básico (Guías Alimentarias de Chile)</b><ul class="small"><li>6 a 8 vasos de agua al día; evita bebidas y jugos azucarados.</li><li>5 porciones de frutas y verduras al día.</li><li>Legumbres y pescado al menos 2 veces por semana.</li><li>Prefiere alimentos sin sellos "ALTO EN".</li></ul></div>`}
+
 render();
 setTimeout(conectar,0);
 }
