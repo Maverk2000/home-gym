@@ -1684,7 +1684,7 @@ function planD(p){const e=+p.edad||30,W=(p.medidas||[]).filter(x=>x.peso).sort((
 /* Ingredientes: id, nombre, grupo, unidad por porción de mano [cantidad, unidad singular, plural] */
 const ING=[
  ['huevo','Huevos','P',[2,'huevo','huevos']],['pollo','Pollo','P',[120,'g']],['carne','Carne molida','P',[120,'g']],['vacuno','Bistec o posta','P',[120,'g']],['pescado','Pescado (merluza, reineta)','P',[130,'g']],['jurel','Jurel en tarro','P',[1/3,'tarro','tarros']],['atun','Atún en lata','P',[1,'lata','latas']],['quesillo','Quesillo','P',[100,'g']],['yogur','Yogur','P',[2,'pote','potes']],['jamon','Jamón de pavo','P',[4,'lámina','láminas']],['leche','Leche','P',[1,'taza','tazas']],['vienesa','Vienesas','P',[1,'vienesa','vienesas']],
- ['porotos','Porotos','L',[80,'g']],['lentejas','Lentejas','L',[80,'g']],['garbanzos','Garbanzos','L',[80,'g']],
+ ['porotos','Porotos','L',[80,'g']],['lentejas','Lentejas','L',[80,'g']],['garbanzos','Garbanzos','L',[80,'g']],['arvejas','Arvejas partidas','L',[80,'g']],['granados','Porotos granados','L',[1,'taza','tazas']],
  ['tomate','Tomate','V'],['lechuga','Lechuga','V'],['cebolla','Cebolla','V'],['zanahoria','Zanahoria','V'],['zapallito','Zapallo italiano','V'],['zapallo','Zapallo camote','V'],['acelga','Acelga o espinaca','V'],['brocoli','Brócoli','V'],['pimenton','Pimentón','V'],['repollo','Repollo','V'],['pepino','Pepino','V'],
  ['arroz','Arroz','C',[45,'g']],['fideos','Fideos','C',[45,'g']],['papas','Papas','C',[1,'papa','papas']],['marraqueta','Pan (marraqueta)','C',[.5,'marraqueta','marraquetas']],['avena','Avena','C',[30,'g']],['tortilla','Tortillas o pan pita','C',[1,'tortilla','tortillas']],['choclo','Choclo','C',[.5,'taza','tazas']],['quinoa','Quínoa','C',[45,'g']],['fruta','Fruta (plátano, manzana)','C',[1,'fruta','frutas']],['harina','Harina','C',[30,'g']],['pancompleto','Pan de completo','C',[1,'pan','panes']],
  ['aceite','Aceite','G'],['palta','Palta','G'],['nueces','Nueces o maní','G'],['queso','Queso','G'],['mayonesa','Mayonesa','G']];
@@ -1719,10 +1719,16 @@ const REC=[
  ['salteado','Pollo salteado con verduras','🥡','c',25,['pollo','fideos|arroz','zanahoria|brocoli|pimenton|repollo'],['cebolla'],'pollo','fideos|arroz',['Corta el pollo y las verduras en tiras.','Saltea el pollo a fuego alto, luego las verduras 3–4 min (que queden crujientes).','Mezcla con los fideos o el arroz cocido.']],
  ['crema','Crema de zapallo con huevo','🎃','c',30,['zapallo','cebolla','huevo'],['zanahoria','papas','marraqueta'],'huevo','marraqueta|papas',['Cuece zapallo, cebolla y zanahoria en poca agua 20 min.','Licúa hasta que quede cremoso.','Sirve con un huevo duro o pochado y pan.']],
  ['quinoa','Ensalada de quínoa con pollo','🥗','a',25,['quinoa','pollo','tomate|pepino'],['palta','cebolla'],'pollo','quinoa',['Lava la quínoa y cuécela 15 min en el doble de agua.','Agrega pollo cocido en cubos, tomate y pepino.','Aliña con aceite, limón y sal.']],
+ ['arvejas','Arvejas partidas guisadas','🟢','a',50,['arvejas','cebolla','zanahoria'],['papas','huevo'],'arvejas','arvejas',['Lava las arvejas partidas (no necesitan remojo largo).','Sofríe cebolla y zanahoria, agrega las arvejas y 3 veces su volumen de agua.','Cuece 40 min revolviendo, hasta que quede una crema espesa. Sirve con huevo duro picado o tostadas.']],
+ ['granados','Porotos granados','🌽','a',45,['granados','zapallo','choclo','cebolla'],['pimenton'],'granados','granados',['Sofríe cebolla y pimentón con una pizca de pimentón en polvo.','Agrega los porotos granados, el zapallo en cubos y agua justa; cuece 25 min.','Al final, el choclo rallado o en granos y albahaca. Plato de verano.']],
+ ['panquesillo','Pan con quesillo y tomate','🧀','d',5,['marraqueta','quesillo','tomate'],['palta'],'quesillo','marraqueta',['Tuesta el pan.','Agrega quesillo en láminas y tomate con orégano.','Acompaña con té o café con leche.']],
+ ['yogurfruta','Yogur con fruta y nueces','🍨','d',5,['yogur','fruta'],['nueces','avena'],'yogur','fruta',['Sirve el yogur (ojalá natural, sin azúcar).','Agrega fruta picada.','Unas nueces o avena encima.']],
+ ['lecheavena','Avena cocida con leche y canela','🥛','d',10,['leche','avena'],['fruta'],'leche','avena',['Calienta la leche con la avena 5 min revolviendo.','Agrega canela (y fruta picada si tienes).','Sin azúcar: el plátano ya endulza.']],
  ['pantrucas','Pantrucas','🥣','ac',40,['harina','huevo','cebolla','zanahoria'],['carne','papas','acelga'],'huevo|carne','harina',['Haz una masa con harina, agua tibia, sal y un chorrito de aceite; déjala reposar 10 min.','Sofríe cebolla y zanahoria (y la carne si tienes), agrega agua caliente y hierve 10 min.','Estira la masa bien delgada, córtala en trozos y échalos al caldo 5–7 min. Al final, un huevo batido revolviendo.']],
  ['completo','Completos','🌭','dc',15,['vienesa','pancompleto','tomate','palta'],['mayonesa','repollo'],'vienesa','pancompleto',['Calienta las vienesas en agua 5 min (sin que hiervan fuerte).','Muele la palta con sal y pica el tomate.','Arma: pan tibio, vienesa, tomate, palta y un poco de mayo. Acompaña con ensalada.'],1],
  ['arrozhuevo','Arroz con huevo y ensalada','🍚','ac',20,['huevo','arroz','lechuga|tomate|repollo'],[],'huevo','arroz',['Cuece el arroz (18 min tapado).','Haz los huevos a la plancha o pochados.','Sirve con ensalada: el clásico que nunca falla.']]
 ];
+REC.forEach(r=>{r[3]=r[3].includes('d')?'d':'a'});
 const tiene=(R,s)=>R.split('|').some(x=>s.has(x));
 const eleg=(R,s)=>{const L=R.split('|');return L.find(x=>s.has(x))||L[0]};
 const nIng=id=>(INGM[id]||[id,id])[1];
@@ -1743,7 +1749,7 @@ function vRefri(el){const s=new Set(ls.get('ent-refri',[])),C=comensales(),N=C.l
  const card=x=>{const r=x.r,ab=rAbre===r[0];return `<div class="rec${x.falt.length?'':' ok'}"><button class="rech" data-rabre="${r[0]}" aria-expanded="${ab}"><span class="rem" aria-hidden="true">${r[2]}</span><span class="rnm"><b>${esc(r[1])}</b><span class="small">${r[4]} min · ${r[3].split('').map(c=>({d:'Desayuno/once',a:'Almuerzo',c:'Cena'})[c]).join(' · ')}</span>${x.falt.length?`<span class="rfal">Falta: ${x.falt.map(q=>q.split('|').map(nIng).join(' o ')).join(', ')}</span>`:'<span class="rya">✓ Tienes todo</span>'}</span><span class="chev" aria-hidden="true">›</span></button>${ab?recDet(r,s,C,x.falt):''}</div>`};
  el.innerHTML=`<details class="card refri"${s.size&&!refriEdit?'':' open'}><summary><b>🧊 ¿Qué tienes en el refri?</b><span class="small">${s.size?s.size+' marcados':'Toca lo que tengas'}</span></summary>${grupos}<p class="small" style="margin:6px 0 0">Damos por hecho que hay sal, ajo, limón y aliños.${s.size?' <button class="lnk" data-rlimp="1">Desmarcar todo</button>':''}</p></details>
  ${comUI()}
- <div class="seg seg4" role="group" aria-label="Comida">${[['todas','Todas'],['d','Desayuno'],['a','Almuerzo'],['c','Cena']].map(([k,t])=>`<button data-rfil="${k}" aria-pressed="${rFil===k}">${t}</button>`).join('')}</div>
+ <div class="seg seg3m" role="group" aria-label="Comida">${[['todas','Todas'],['d','Desayuno/once'],['a','Almuerzo']].map(([k,t])=>`<button data-rfil="${k}" aria-pressed="${rFil===k}">${t}</button>`).join('')}</div>
  ${!s.size?'<div class="empty">Marca lo que tienes y te mostramos qué puedes cocinar.</div>':`
  <h3 class="sec">Puedes hacer ya <span class="small">(${ya.length})</span></h3>${ya.map(card).join('')||'<p class="small">Con lo marcado aún no alcanza para una receta completa. Mira las que están a 1 ingrediente.</p>'}
  ${f1.length?`<h3 class="sec">Te falta 1 ingrediente</h3>${f1.map(card).join('')}`:''}
@@ -1756,7 +1762,7 @@ function recDet(r,s,C,falt){const pid=eleg(r[7],s),cid=eleg(r[8],s),leg=INGM[pid
   ${C.length?`<div class="rbox"><b>Para ${C.length===1?'1 persona':C.length+' personas'}</b><ul><li><b>Vienesas y panes:</b> ${T} de cada uno</li><li><b>Palta:</b> ${fN(Math.max(1,Math.round(T/3)))} · <b>Tomate:</b> ${fN(Math.max(1,Math.round(T/2)))}</li></ul></div><div class="rbox"><b>Cuánto servir a cada uno</b><ul>${plan.map(x=>`<li><b>${esc(x.p.nombre)}:</b> ${n(x)} completo${n(x)>1?'s':''} + ${fN(x.pm.V)} ✊ ensalada</li>`).join('')}</ul></div>`:''}
   <ol class="rpas">${r[9].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="small" style="margin:0">Las vienesas son procesadas y tienen mucha sal: poca proteína real (no cuentan como palma). Bien para una vez a la semana, con harta ensalada al lado.</p></div>`}const tot={P:0,C:0,V:0,G:0};plan.forEach(({pm})=>{for(const k in tot)tot[k]+=pm[k]});
  const veg=[...r[5],...r[6]].flatMap(q=>q.split('|')).filter(x=>INGM[x]&&INGM[x][2]==='V'&&(s.has(x)||r[5].includes(x))),vegT=[...new Set(veg)].slice(0,3).map(nIng).join(', ').toLowerCase();
- const fam=leg?`<li><b>${esc(nIng(pid))}:</b> ${cant(pid,tot.C)} secos</li>`:`<li><b>${esc(nIng(pid))}:</b> ${cant(pid,tot.P)}</li>${cid!==pid?`<li><b>${esc(nIng(cid))}:</b> ${cant(cid,tot.C)}${['arroz','fideos','quinoa','avena'].includes(cid)?' crudos':''}</li>`:''}`;
+ const fam=leg?`<li><b>${esc(nIng(pid))}:</b> ${cant(pid,tot.C)}${pid==='granados'?'':' secos'}</li>`:`<li><b>${esc(nIng(pid))}:</b> ${cant(pid,tot.P)}</li>${cid!==pid?`<li><b>${esc(nIng(cid))}:</b> ${cant(cid,tot.C)}${['arroz','fideos','quinoa','avena'].includes(cid)?' crudos':''}</li>`:''}`;
  const per=plan.map(({p,pm})=>`<li><b>${esc(p.nombre)}:</b> ${leg?`${fN(pm.C)} ${pm.C>1?'tazas':'taza'} de ${esc(nIng(pid).toLowerCase())}`:`${fN(pm.P)} ✋ ${esc(nIng(pid).toLowerCase())}`}${!leg&&cid!==pid?` · ${fN(pm.C)} 🤲 ${esc(nIng(cid).toLowerCase())}`:''} · ${fN(pm.V)} ✊ verduras · ${fN(pm.G)} 👍</li>`).join('');
  const tags=[leg&&'🫘 Legumbres',['pescado','jurel','atun'].includes(pid)&&'🐟 Pescado',r[4]<=15&&'⚡ Rápida',!leg&&!['leche','yogur','jamon'].includes(pid)&&'💪 Buena en proteína'].filter(Boolean);
  return `<div class="recb">${tags.length?`<div class="pchips">${tags.map(t=>`<span>${t}</span>`).join('')}</div>`:''}
@@ -1773,17 +1779,21 @@ function vCompras(el){const L=ls.get('ent-compras',[]);
  <div class="btns" style="margin-top:10px">${L.some(x=>x.ok)?'<button class="small" data-cbor="1">Quitar lo comprado</button>':''}<button class="small" data-cvac="1">Vaciar lista</button></div>`:'<p class="small">Vacía. En "Mi refri" puedes mandar aquí lo que falta para una receta.</p>'}</div>`}
 /* Menú semanal */
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const LACT=['leche','yogur','quesillo','queso'],esLact=r=>r[5].some(q=>q.split('|').some(x=>LACT.includes(x)));
 function semMenu(){let sd=ls.get('ent-sem-seed',null);if(sd==null){sd=(Math.random()*1e9)|0;ls.set('ent-sem-seed',sd)}const R=rng(sd),mez=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
- const id=x=>REC.find(r=>r[0]===x),leg=['porotos','lentejas','garbanzos'],pez=['merluza','jurel','atun'];
- const des=mez(REC.filter(r=>r[3].includes('d')&&!r[10])).slice(0,7);
- const fijo=['porotos','charquican'],al=mez([...fijo,mez(leg.filter(x=>!fijo.includes(x)))[0],...mez(pez).slice(0,2),...mez(REC.filter(r=>r[3].includes('a')&&!leg.includes(r[0])&&!pez.includes(r[0])&&!fijo.includes(r[0])).map(r=>r[0])).slice(0,2)]).map(id);
- const usa=new Set(al.map(r=>r[0])),cz=mez(REC.filter(r=>r[3].includes('c')&&!r[10]&&!r[3].includes('d')&&!usa.has(r[0])&&!leg.includes(r[0])));
- const extra=mez(REC.filter(r=>r[3]==='dc'&&!r[10]&&!des.includes(r)));const ce=[...cz,...extra].slice(0,6);ce.splice(4,0,id('completo'));
- while(ce.length<7)ce.push(cz[ce.length%Math.max(1,cz.length)]||id('arrozhuevo'));
- return ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map((n,i)=>({n,d:des[i%des.length],a:al[i],c:ce[i]}))}
+ const s=new Set(ls.get('ent-refri',[])),fa=r=>r[5].filter(q=>!tiene(q,s)).length,pri=a=>mez(a).sort((x,y)=>fa(x)-fa(y));
+ const id=x=>REC.find(r=>r[0]===x),leg=REC.filter(r=>INGM[r[7]]&&INGM[r[7]][2]==='L'),pez=['merluza','jurel','atun'].map(id);
+ const L2=pri(leg).slice(0,2),P2=pri(pez).slice(0,2),otros=pri(REC.filter(r=>r[3]==='a'&&!leg.includes(r)&&!pez.includes(r)&&r[0]!=='charquican')).slice(0,2);
+ let al=mez([...L2,...P2,id('charquican'),...otros]);for(let k=0;k<20&&al.some((r,i)=>i&&leg.includes(r)&&leg.includes(al[i-1]));k++)al=mez(al);
+ const dp=pri(REC.filter(r=>r[3]==='d'&&!r[10])),dl=dp.filter(esLact),ds=dl.slice(0,7);while(ds.length<7)ds.push(dl[ds.length%dl.length]);
+ const nl=dp.filter(r=>!esLact(r)),dl2=mez(dl),on=[];for(let j=0;j<Math.max(nl.length,dl2.length);j++){if(j<dl2.length)on.push(dl2[j]);if(j<nl.length)on.push(nl[j])}let k=0;
+ const M=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map((nm,i)=>{let o=on[k++%on.length];if(o===ds[i])o=on[k++%on.length];return {n:nm,d:ds[i],a:al[i],o:i===4?id('completo'):o}});
+ M.legFalta=L2.filter(r=>!tiene(r[7],s));return M}
+function lactDia(dd){return ['d','a','o'].filter(k=>dd[k]&&esLact(dd[k])).length}
 function semCompras(M,C){const s=new Set(ls.get('ent-refri',[])),P={},V=new Set(),X=new Set();const plan=C.map(p=>planD(p).pm),tot={P:0,C:0,V:0,G:0};plan.forEach(pm=>{for(const k in tot)tot[k]+=pm[k]});
  const add=(i,q)=>{P[i]=(P[i]||0)+q};
- M.forEach(dd=>['d','a','c'].forEach(k=>{const r=dd[k];if(!r)return;
+ M.forEach(dd=>{if(lactDia(dd)<3)add('yogur',C.length*.5)});
+ M.forEach(dd=>['d','a','o'].forEach(k=>{const r=dd[k];if(!r)return;
   if(r[10]){const T=plan.reduce((t,pm)=>t+Math.max(1,Math.min(2,Math.round(pm.C))),0);add('vienesa',T);add('pancompleto',T);add('palta',Math.max(1,Math.round(T/3)));add('tomate',Math.max(1,Math.round(T/2)));return}
   const pid=eleg(r[7],s),cid=eleg(r[8],s),lg=INGM[pid]&&INGM[pid][2]==='L';
   if(lg)add(pid,tot.C);else{add(pid,tot.P);if(cid!==pid)add(cid,tot.C)}
@@ -1793,11 +1803,18 @@ function semCompras(M,C){const s=new Set(ls.get('ent-refri',[])),P={},V=new Set(
  X.forEach(x=>{if(!P[x])out.push(nIng(x))});out.push('Aceite de oliva o canola');return out}
 function vSemana(el){const C=comensales(),M=semMenu(),s=new Set(ls.get('ent-refri',[]));
  const it=(dd,i,k,et)=>{const r=dd[k],key=i+k,ab=sAbre===key;return `<button class="sit" data-sabre="${key}" aria-expanded="${ab}"><span class="small">${et}</span><span aria-hidden="true">${r[2]}</span><b>${esc(r[1])}</b></button>${ab?recDet(r,s,C,r[5].filter(q=>!tiene(q,s))):''}`};
+ const lf=M.legFalta;
  el.innerHTML=`${comUI()}
- <p class="small" style="margin:0 0 10px">Un menú de ejemplo con lo que recomienda la guía chilena: legumbres 2 veces, pescado 2 veces y un gusto a la semana. Toca un plato para ver cantidades y preparación.</p>
- ${C.length?M.map((dd,i)=>`<div class="card sday"><h4>${dd.n}</h4>${it(dd,i,'d','Desayuno')}${it(dd,i,'a','Almuerzo')}${it(dd,i,'c','Once/cena')}</div>`).join(''):'<div class="empty">Elige quién come para armar el menú.</div>'}
+ <p class="small" style="margin:0 0 10px">Desayuno, almuerzo y once, como se come en Chile, sin cena. Primero salen las recetas para las que ya tienes ingredientes en el refri. Toca un plato para ver cantidades y preparación.</p>
+ ${lf.length?`<div class="al" style="margin-bottom:10px"><span class="ali" aria-hidden="true">🫘</span><span class="alt"><b>Te faltan legumbres.</b> Para ${lf.map(r=>esc(r[1].toLowerCase())).join(' y ')} necesitas ${lf.map(r=>esc(nIng(r[7]).toLowerCase())).join(' y ')}. Ya quedan en la lista de compras de la semana.</span></div>`:''}
+ ${C.length?M.map((dd,i)=>{const nl=lactDia(dd);return `<div class="card sday"><h4>${dd.n}</h4>${it(dd,i,'d','Desayuno')}${it(dd,i,'a','Almuerzo')}${it(dd,i,'o','Once')}<p class="small" style="margin:4px 0 0">🥛 ${nl} de 3 lácteos${nl<3?` · suma un yogur de colación${nl<2?' y toma la once con leche':''}`:' ✓'}</p></div>`}).join(''):'<div class="empty">Elige quién come para armar el menú.</div>'}
  <div class="btns" style="margin:12px 0">${C.length?'<button data-scomp="1">🛒 Agregar ingredientes de la semana a Compras</button>':''}<button class="small" data-sotro="1">🔀 Otro menú</button></div>
- <p class="small">Cantidades aproximadas para ${C.length===1?'1 persona':C.length+' personas'}. Entre comidas: fruta, yogur o un puñado de frutos secos. Lo que ya tengas en el refri, táchalo de la lista.</p>`}
+ <details class="gacc"><summary>📚 En qué se basa este menú</summary><div class="small">
+ <p><b>Guías Alimentarias para Chile (MINSAL).</b> Las de 2013 piden legumbres al menos 2 veces por semana (sin cecinas), pescado 2 veces por semana y 3 lácteos al día bajos en grasa y azúcar. La actualización de 2022 lo resume en: legumbres en guisos y ensaladas todas las veces que puedas, lácteos en todas las etapas de la vida y más pescado. El menú cumple ambas.</p>
+ <p><b>Lo que comemos de verdad.</b> En la Encuesta Nacional de Salud 2016-2017, solo el 24% cumplía con las legumbres y el 9% con el pescado. En la Encuesta de Consumo Alimentario (ENCA 2010-2011), solo 1 de cada 4 chilenos tomaba los lácteos recomendados. Por eso el menú los pone fijos.</p>
+ <p><b>Once en vez de cena.</b> La once es nuestra última comida: que sea liviana (pan, lácteo, fruta o huevo) y no una segunda cena. Si alguien entrena tarde o le da hambre, un yogur o una fruta basta.</p>
+ <p><b>Legumbres que van rotando:</b> porotos con riendas, porotos granados, lentejas, arvejas partidas y garbanzos. El charquicán queda fijo.</p>
+ <p>Cantidades aproximadas para ${C.length===1?'1 persona':C.length+' personas'}. Esto orienta, no reemplaza a un nutricionista.</p></div></details>`}
 function compAdd(ts){const L=ls.get('ent-compras',[]),ya=new Set(L.map(x=>x.t.toLowerCase()));ts.forEach(t=>{t=String(t).trim().slice(0,40);if(t&&!ya.has(t.toLowerCase())){L.push({t,ok:false});ya.add(t.toLowerCase())}});ls.set('ent-compras',L)}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button,input[type=checkbox]');if(!b||!b.closest('#v-dieta'))return;const d=b.dataset;
  if(d.dtab){dTab=d.dtab;rAbre=null;return vDieta()}
