@@ -356,6 +356,10 @@ nav.tabs button{font-size:11px}
 .gaccs{display:flex;flex-direction:column;gap:8px}
 .gacc{background:var(--card);border-radius:14px;padding:0 14px}.gacc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px;font-weight:600;font-size:16px}.gacc>summary::-webkit-details-marker{display:none}.gacc>summary::after{content:'›';margin-left:auto;font-size:22px;color:var(--mut);transition:transform .2s}.gacc[open]>summary::after{transform:rotate(90deg)}.gacc>p{margin:0 0 14px;font-size:15px}.gacc .tblw,.gacc table{margin-bottom:10px}.gacc.gmas{margin:16px 0}
 .anot>summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center}.anot>summary::-webkit-details-marker{display:none}.anot[open]>summary{margin-bottom:6px}
+.perss{display:flex;flex-direction:column;gap:10px}
+.pers{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.pr1{display:flex;align-items:center;gap:10px}.pr1 .av{width:42px;height:42px;font-size:18px;flex:none}.pnm{display:flex;flex-direction:column;min-width:0}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}.pchips span{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bg);color:var(--mut)}.pchips .ok{color:var(--g)}.pchips .pend{color:light-dark(#b07800,#e0a100)}
+.pbtns{display:flex;flex-wrap:wrap;gap:6px}.pbtns button{min-height:38px}
 </style>
 
 <script>
@@ -1220,7 +1224,7 @@ function drawChart(ss){
 
 const OBJ={tonificar:'Tonificar',salud:'Salud y movilidad',fuerza:'Ganar fuerza',musculo:'Ganar músculo',peso:'Bajar de peso',cardio:'Mejorar resistencia'};
 const TIPO={mixto:'Jaula + calistenia',cali:'Solo calistenia (sin pesas)'};
-let edit=null,delPend=null;
+let edit=null,delPend=null,famAdd=false;
 function camposPerfil(p){return ` <div class="grid2"><label class="field"><span>Nombre o apodo</span><input name="nombre" required value="${esc(p.nombre||'')}"></label><label class="field"><span>Edad</span><input name="edad" type="number" min="3" max="100" inputmode="numeric" required value="${esc(p.edad||'')}"></label></div>
  <div class="grid2"><label class="field"><span>Objetivo</span><select name="objetivo">${Object.entries(OBJ).map(([k,v])=>`<option value="${k}" ${p.objetivo===k?'selected':''}>${v}</option>`).join('')}</select></label><label class="field"><span>Experiencia</span><select name="nivel">${['principiante','intermedio','avanzado'].map(k=>`<option ${p.nivel===k?'selected':''}>${k}</option>`).join('')}</select></label></div>
  <div class="grid2"><label class="field"><span>Tipo de plan</span><select name="tipo">${Object.entries(TIPO).map(([k,v])=>`<option value="${k}" ${(p.tipo||'mixto')===k?'selected':''}>${v}</option>`).join('')}</select></label><label class="field"><span>Días por semana</span><select name="dias">${[2,3,4,5,6].map(k=>`<option ${(+p.dias||3)===k?'selected':''}>${k}</option>`).join('')}</select></label></div>
@@ -1230,12 +1234,18 @@ function camposPerfil(p){return ` <div class="grid2"><label class="field"><span>
 function vYo(){const el=$('#v-yo');if(!el)return;const p=S.perfiles.find(x=>x.id===yo)||{};const nuevo=!p.id;
  el.innerHTML=`<div class="head"><h2>${nuevo?'Crear mi perfil':'Mi perfil'}</h2></div>${nuevo?'<div class="note">Con tu edad y objetivo la app arma tu rutina. Después creas un PIN de 4 números para entrar.</div>':''}<form class="card" id="pfyo">${camposPerfil(p)}<button class="big" type="submit">${nuevo?'Crear mi perfil':'Guardar cambios'}</button><button type="button" data-go="hoy" style="width:100%;margin-top:8px">Cancelar</button></form>`}
 function vFam(){
- const el=$('#v-fam'),p=edit?S.perfiles.find(x=>x.id===edit)||{}:{};
- el.innerHTML=`<div class="head"><h2>Personas</h2></div><div class="card row2"><span><b>PIN de administrador</b><br><span class="small">${pinCfg.admin?'Configurado':'Aún no hay PIN: cualquiera puede administrar.'}</span></span><button data-admpin="1">${pinCfg.admin?'Cambiar':'Crear PIN'}</button></div>
- ${S.perfiles.map(x=>`<div class="prof"><div><b>${esc(x.nombre)}</b><div class="small">${esc(x.edad)} años${x.sexo==='m'?' · Mujer':x.sexo==='h'?' · Hombre':''} · ${tagEdad(x)} · ${esc(OBJ[x.objetivo]||'')} · ${TIPO[x.tipo]||TIPO.mixto} · ${+x.dias||3} días/sem${x.limites?' · '+esc(x.limites):''}</div></div><div class="btns"><button data-edit="${esc(x.id)}">Editar</button><button data-envp="${esc(x.id)}">Enviar a su celular</button>${x.pin?`<button data-qpin="${esc(x.id)}">Quitar PIN</button>`:''}<button data-delp="${esc(x.id)}">${delPend===x.id?'¿Seguro?':'Borrar'}</button></div></div>`).join('')}
- <form class="card" id="pf"><h3 style="font-size:22px">${edit?'Editar a '+esc(p.nombre):'Agregar persona'}</h3>
+ const el=$('#v-fam'),p=edit?S.perfiles.find(x=>x.id===edit)||{}:{},form=edit||famAdd;
+ const fila=x=>{const ss=S.sesiones.filter(s=>s.perfilId===x.id),u=ss.length?Math.max(...ss.map(s=>s.ts)):0,dd=u?Math.floor((Date.now()-u)/864e5):null;
+  return `<div class="pers"><div class="pr1">${avatar(x)}<div class="pnm"><b>${esc(x.nombre)}</b><span class="small">${esc(x.edad)} años${x.sexo==='m'?' · Mujer':x.sexo==='h'?' · Hombre':''}${x.nivel?' · '+esc(x.nivel):''} · ${esc(OBJ[x.objetivo]||'')}</span></div></div>
+  <div class="pchips"><span class="${x.quiz?'ok':'pend'}">${x.quiz?'✓ Cuestionario':'Cuestionario pendiente'}</span><span class="${x.pin?'ok':'pend'}">${x.pin?'🔒 Con PIN':'Sin PIN'}</span><span>${dd==null?'Aún no entrena':dd===0?'Entrenó hoy':'Entrenó hace '+dd+(dd===1?' día':' días')}</span><span>${ss.length} ${ss.length===1?"sesión":"sesiones"}</span></div>
+  <div class="pbtns">${x.pin?`<button class="small" data-qpin="${esc(x.id)}">${delPend==='pin'+x.id?'¿Resetear?':'Resetear PIN'}</button>`:''}<button class="small" data-edit="${esc(x.id)}">Editar</button><button class="small" data-envp="${esc(x.id)}">Enviar</button><button class="small" data-delp="${esc(x.id)}">${delPend===x.id?'¿Seguro?':'Borrar'}</button></div></div>`};
+ el.innerHTML=`<h2 class="ttl">Personas</h2>
+ <div class="note small">Aquí aparecen todas las personas que usan Home Gym <b>en este celular</b>. Quien olvide su PIN: toca <b>Resetear PIN</b> y al entrar crea uno nuevo.</div>
+ <div class="perss">${S.perfiles.map(fila).join('')||'<div class="empty">Aún no hay personas.</div>'}</div>
+ ${form?`<form class="card" id="pf"><h3 style="font-size:22px">${edit?'Editar a '+esc(p.nombre):'Agregar persona'}</h3>${edit?'':'<p class="small" style="margin:0">Para quien no tiene celular propio (por ejemplo, los niños). Al entrar responderá su cuestionario.</p>'}
 ${camposPerfil(p)}
- <button class="big" type="submit">${edit?'Guardar cambios':'Agregar'}</button>${edit?'<button type="button" id="cancel" style="width:100%;margin-top:8px">Cancelar</button>':''}</form>`;
+ <button class="big" type="submit">${edit?'Guardar cambios':'Agregar'}</button><button type="button" id="cancel" style="width:100%;margin-top:8px">Cancelar</button></form>`:`<button data-famadd="1" style="width:100%;margin-top:12px">+ Agregar persona sin celular</button>`}
+ <div class="card row2"><span><b>PIN de administrador</b><br><span class="small">${pinCfg.admin?'Configurado':'Aún no hay PIN: cualquiera puede administrar.'}</span></span><button data-admpin="1">${pinCfg.admin?'Cambiar':'Crear PIN'}</button></div>`;
 }
 
 function vEq(){
@@ -1423,7 +1433,8 @@ document.addEventListener('click',ev=>{
   if(m==='miPin'){const q=S.perfiles.find(x=>x.id===yo);pad={target:'p:'+yo,fase:q&&q.pin?'entrar':'crear',cambia:!!(q&&q.pin),buf:'',first:'',err:''};return render()}return render()}
  if(d.k&&pad){const k=d.k;if(k==='x'){pad=null;return render()}if(k==='del'){pad.buf=pad.buf.slice(0,-1);return vPad()}if(pad.buf.length<4){pad.buf+=k;pad.err=''}vPad();if(pad.buf.length===4)procesarPin();return}
  if(d.ver){cur=d.ver;ls.set('ent-cur',cur);draft=null;return go('hist')}
- if(d.qpin){const x=S.perfiles.find(y=>y.id===d.qpin);if(x)put('perfiles',{...x,pin:null});return}
+ if(d.qpin){const x=S.perfiles.find(y=>y.id===d.qpin);if(!x)return;if(delPend!=='pin'+x.id){delPend='pin'+x.id;return vFam()}delPend=null;flash('PIN de '+x.nombre+' reseteado');put('perfiles',{...x,pin:null});return}
+ if(d.famadd){famAdd=true;edit=null;return vFam()}
  if(d.admpin){pad={target:'admin',fase:'crear',buf:'',first:'',err:''};return render()}
  if(d.go){if(d.nuevo){yo=null;ls.set('ent-yo',null)}return go(d.go)}
  if(d.p){cur=d.p;ls.set('ent-cur',cur);draft=null;return render()}
@@ -1472,7 +1483,7 @@ document.addEventListener('click',ev=>{
  if(d.delm){const p=perfil();if(delPend==='m'+d.delm){delPend=null;put('perfiles',{...p,medidas:(p.medidas||[]).filter(m=>m.f!==d.delm)})}else{delPend='m'+d.delm;b.textContent='¿Seguro?'}return}
  if(d.del){if(delPend===d.del){delPend=null;del('sesiones',d.del)}else{delPend=d.del;b.textContent='¿Seguro?'}return}
  if(d.edit){edit=d.edit;return vFam()}
- if(b.id==='cancel'){edit=null;return vFam()}
+ if(b.id==='cancel'){edit=null;famAdd=false;return vFam()}
  if(d.delp){if(delPend===d.delp){delPend=null;if(cur===d.delp)cur=null;if(yo===d.delp){yo=null;ls.set('ent-yo',null)}del('perfiles',d.delp)}else{delPend=d.delp;vFam()}return}
 });
 document.addEventListener('input',ev=>{
@@ -1497,7 +1508,7 @@ document.addEventListener('submit',ev=>{
  const esYo=ev.target.id==='pfyo';if(ev.target.id!=='pf'&&!esYo)return;ev.preventDefault();const f=new FormData(ev.target);
  const old=esYo?S.perfiles.find(x=>x.id===yo)||null:edit?S.perfiles.find(x=>x.id===edit):null;
  const p={id:old?old.id:uid(),nombre:String(f.get('nombre')).trim().slice(0,30),edad:Math.min(100,Math.max(3,+f.get('edad')||30)),objetivo:f.get('objetivo'),nivel:f.get('nivel'),tipo:f.get('tipo')==='cali'?'cali':'mixto',sexo:['h','m'].includes(f.get('sexo'))?f.get('sexo'):'',dias:Math.min(6,Math.max(2,+f.get('dias')||3)),reto:(old&&old.reto)||null,limites:String(f.get('limites')||'').trim().slice(0,80),niveles:(old&&old.niveles)||{},pin:(old&&old.pin)||null,etapa:old?(old.etapa||'A'):(['intermedio','avanzado'].includes(f.get('nivel'))?'B':'A'),creado:old?old.creado:Date.now(),medidas:(old&&old.medidas)||[],metaPeso:(old&&old.metaPeso)||null};
- if(!esYo)edit=null;cur=p.id;ls.set('ent-cur',cur);draft=null;modoPid=null;try{localStorage.removeItem(dkey(p.id,'jaula'));localStorage.removeItem(dkey(p.id,'casa'))}catch(e){}
+ if(!esYo){edit=null;famAdd=false}cur=p.id;ls.set('ent-cur',cur);draft=null;modoPid=null;try{localStorage.removeItem(dkey(p.id,'jaula'));localStorage.removeItem(dkey(p.id,'casa'))}catch(e){}
  if(esYo){yo=p.id;ls.set('ent-yo',yo);if(!old)pad={target:'p:'+p.id,fase:'crear',buf:'',first:'',err:''}}
  put('perfiles',p);go('hoy');
 });
