@@ -1728,14 +1728,18 @@ const nIng=id=>(INGM[id]||[id,id])[1];
 function cant(id,porc){const u=(INGM[id]||[])[3];if(!u)return '';const v=porc*u[0];
  if(u[1]==='g'){const g=Math.round(v/10)*10;return g>=1000?fN(Math.round(g/100)/10)+' kg':g+' g'}
  const r=Math.round(v*2)/2,n=r<=0?.5:r;return fN(n)+' '+(n>1?(u[2]||u[1]):u[1])}
-function comensales(){const sel=ls.get('ent-comen',null),P=S.perfiles.filter(x=>+x.edad>=3);return sel?P.filter(x=>sel.includes(x.id)):P}
+const FAM5=[{id:'g-mu',nombre:'Mujer',edad:40,sexo:'m'},{id:'g-h1',nombre:'Hombre',edad:45,sexo:'h'},{id:'g-h2',nombre:'Hombre 2',edad:45,sexo:'h'},{id:'g-ad',nombre:'Adolescente',edad:15,sexo:'h'},{id:'g-ni',nombre:'Niño',edad:9}];
+function comModo(){return ls.get('ent-comen-modo','fam5')==='reg'?'reg':'fam5'}
+function comPool(){return comModo()==='fam5'?FAM5:S.perfiles.filter(x=>+x.edad>=3)}
+function comensales(){const k=comModo()==='fam5'?'ent-comen-f5':'ent-comen',sel=ls.get(k,null),P=comPool();return sel?P.filter(x=>sel.includes(x.id)):P}
 function vRefri(el){const s=new Set(ls.get('ent-refri',[])),C=comensales(),N=C.length;
  const est=REC.map(r=>{const falt=r[5].filter(q=>!tiene(q,s));return {r,falt}}).filter(x=>rFil==='todas'||x.r[3].includes(rFil));
  const ya=est.filter(x=>!x.falt.length),f1=est.filter(x=>x.falt.length===1),f2=est.filter(x=>x.falt.length===2);
  const grupos=['P','L','V','C','G'].map(g=>`<div class="rgr"><b class="small">${GRN[g][0]} ${GRN[g][1]}</b><div class="rchips">${ING.filter(x=>x[2]===g).map(x=>`<button class="rch" data-ring="${x[0]}" aria-pressed="${s.has(x[0])}">${esc(x[1])}</button>`).join('')}</div></div>`).join('');
  const card=x=>{const r=x.r,ab=rAbre===r[0];return `<div class="rec${x.falt.length?'':' ok'}"><button class="rech" data-rabre="${r[0]}" aria-expanded="${ab}"><span class="rem" aria-hidden="true">${r[2]}</span><span class="rnm"><b>${esc(r[1])}</b><span class="small">${r[4]} min · ${r[3].split('').map(c=>({d:'Desayuno/once',a:'Almuerzo',c:'Cena'})[c]).join(' · ')}</span>${x.falt.length?`<span class="rfal">Falta: ${x.falt.map(q=>q.split('|').map(nIng).join(' o ')).join(', ')}</span>`:'<span class="rya">✓ Tienes todo</span>'}</span><span class="chev" aria-hidden="true">›</span></button>${ab?recDet(r,s,C,x.falt):''}</div>`};
  el.innerHTML=`<details class="card refri"${s.size&&!refriEdit?'':' open'}><summary><b>🧊 ¿Qué tienes en el refri?</b><span class="small">${s.size?s.size+' marcados':'Toca lo que tengas'}</span></summary>${grupos}<p class="small" style="margin:6px 0 0">Damos por hecho que hay sal, ajo, limón y aliños.${s.size?' <button class="lnk" data-rlimp="1">Desmarcar todo</button>':''}</p></details>
- <div class="rcom"><span class="small">Comen:</span>${S.perfiles.filter(x=>+x.edad>=3).map(x=>`<button class="rch" data-rcom="${esc(x.id)}" aria-pressed="${C.some(c=>c.id===x.id)}">${esc(x.nombre)}</button>`).join('')}</div>
+ <div class="seg" role="group" aria-label="Para quién cocinas" style="margin-top:10px">${[['fam5','Familia de 5'],['reg','Personas registradas']].map(([k,t])=>`<button data-rmodo="${k}" aria-pressed="${comModo()===k}">${t}</button>`).join('')}</div>
+ <div class="rcom"><span class="small">Comen:</span>${comPool().map(x=>`<button class="rch" data-rcom="${esc(x.id)}" aria-pressed="${C.some(c=>c.id===x.id)}">${esc(x.nombre)}</button>`).join('')}</div>
  <div class="seg seg4" role="group" aria-label="Comida">${[['todas','Todas'],['d','Desayuno'],['a','Almuerzo'],['c','Cena']].map(([k,t])=>`<button data-rfil="${k}" aria-pressed="${rFil===k}">${t}</button>`).join('')}</div>
  ${!s.size?'<div class="empty">Marca lo que tienes y te mostramos qué puedes cocinar.</div>':`
  <h3 class="sec">Puedes hacer ya <span class="small">(${ya.length})</span></h3>${ya.map(card).join('')||'<p class="small">Con lo marcado aún no alcanza para una receta completa. Mira las que están a 1 ingrediente.</p>'}
@@ -1770,7 +1774,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button,input[t
  if(d.dtab){dTab=d.dtab;rAbre=null;return vDieta()}
  if(d.ring){const s=new Set(ls.get('ent-refri',[]));s.has(d.ring)?s.delete(d.ring):s.add(d.ring);ls.set('ent-refri',[...s]);refriEdit=true;return vDieta()}
  if(d.rlimp){ls.set('ent-refri',[]);return vDieta()}
- if(d.rcom){const all=S.perfiles.filter(x=>+x.edad>=3).map(x=>x.id);let sel=ls.get('ent-comen',null)||all;sel=sel.includes(d.rcom)?sel.filter(x=>x!==d.rcom):[...sel,d.rcom];ls.set('ent-comen',sel);return vDieta()}
+ if(d.rmodo){ls.set('ent-comen-modo',d.rmodo);return vDieta()}
+ if(d.rcom){const k=comModo()==='fam5'?'ent-comen-f5':'ent-comen',all=comPool().map(x=>x.id);let sel=ls.get(k,null)||all;sel=sel.includes(d.rcom)?sel.filter(x=>x!==d.rcom):[...sel,d.rcom];ls.set(k,sel);return vDieta()}
  if(d.rfil){rFil=d.rfil;return vDieta()}
  if(d.rabre){rAbre=rAbre===d.rabre?null:d.rabre;refriEdit=false;return vDieta()}
  if(d.rcomp){compAdd(d.rcomp.split(',').map(nIng));b.textContent='✓ Agregado a Compras';b.disabled=true;return}
