@@ -477,7 +477,7 @@ function plan(p){
 
 /* ---------- Pesos posibles con los discos que hay ---------- */
 const kbs=()=>String(S.equipo.kb||'').split(/[,; ]+/).map(Number).filter(n=>n>0).sort((a,b)=>a-b);
-function barraDe(p){const g=grupo(p.edad);return (g==='teen'||g==='maduro'||p.nivel==='principiante')?'preolimpica':'olimpica'}
+function barraDe(p){const g=grupo(p.edad),e=S.equipo;if(!(+e.olimpica))return 'preolimpica';if(!(+e.preolimpica))return 'olimpica';return (g==='teen'||g==='maduro'||p.nivel==='principiante')?'preolimpica':'olimpica'}
 function cargables(bw){const e=S.equipo,pl=[[10,e.d10],[5,e.d5],[2.5,e.d25],[1.25,e.d125]];let sums=[0];for(const [w,c] of pl){const per=Math.floor((+c||0)/2),nx=[];for(const s of sums)for(let i=0;i<=per;i++)nx.push(s+i*w);sums=[...new Set(nx)]}return sums.map(s=>bw+2*s).sort((a,b)=>a-b)}
 function porLado(target,bw){const e=S.equipo,out=[];let r=(target-bw)/2;for(const [w,c] of [[10,e.d10],[5,e.d5],[2.5,e.d25],[1.25,e.d125]]){let n=Math.min(Math.floor((+c||0)/2),Math.floor(r/w+1e-9));for(let i=0;i<n;i++)out.push(w);r-=n*w}return {plates:out,resto:r}}
 const conPeso=id=>['barra','kb','polea'].includes(EJ[id]?.t);
@@ -495,7 +495,7 @@ function sugerido(p,id,reps){
  if(ej.t==='polea')return ok?{kg:top+2.5,why:'Completaste todo: sube 2,5 kg.'}:{kg:top,why:'Repite el mismo peso.'};
  if(ej.t!=='barra')return {kg:top,why:ok?'Completaste todo: intenta 1–2 repeticiones más por serie.':'Repite el mismo trabajo.'};
  const bw=+S.equipo[barraDe(p)]||20,L=cargables(bw);
- if(ok){const nx=L.find(w=>w>top+1e-9);return nx?{kg:nx,why:'¡Completaste todo la vez pasada! Sube a '+kgS(nx)+' kg.'}:{kg:top,why:'Ya usas todos los discos: mira la pestaña Equipo.'}}
+ if(ok){const nx=L.find(w=>w>top+1e-9);return nx?{kg:nx,why:'¡Completaste todo la vez pasada! Sube a '+kgS(nx)+' kg.'}:{kg:top,why:'Ya usas todos los discos que tienen: haz 2 repeticiones más por serie (hasta 15) o agrega una serie. Para seguir subiendo de peso, mira Equipo de la casa.'}}
  const prev=hist[1]&&hist[1].items.find(i=>i.id===id);
  if(prev&&!prev.sets.every(s=>s.ok)){const d=[...L].reverse().find(w=>w<=top*0.9)||bw;return {kg:d,why:'Dos sesiones sin completar: bajamos a '+kgS(d)+' kg para volver a subir con fuerza.'}}
  return {kg:top,why:'Repite '+kgS(top)+' kg e intenta completar todas las series.'};
@@ -695,7 +695,7 @@ let opcPend=null,opcMsg='';
 const diasDesde=t=>t?Math.floor((Date.now()-t)/864e5):null;
 function respaldo(todo,sel){const me=S.perfiles.find(p=>p.id===yo);const ids=sel||(todo?S.perfiles.map(p=>p.id):me?[me.id]:[]);
  const extra={};for(const id of ids)for(const k of ['ent-retop-','ent-modo-']){const v=ls.get(k+id,null);if(v!=null)extra[k+id]=v}
- return {app:'home-gym',v:1,tipo:todo?'telefono':'persona',fecha:new Date().toISOString(),perfiles:S.perfiles.filter(p=>ids.includes(p.id)),sesiones:S.sesiones.filter(s=>ids.includes(s.perfilId)),extra,...(todo?{equipo:S.equipo,pinCfg}:{})}}
+ return {app:'home-gym',v:1,tipo:todo?'telefono':'persona',fecha:new Date().toISOString(),perfiles:S.perfiles.filter(p=>ids.includes(p.id)),sesiones:S.sesiones.filter(s=>ids.includes(s.perfilId)),extra,equipo:S.equipo,...(todo?{pinCfg}:{})}}
 async function respaldar(todo,sel){const me=sel?S.perfiles.find(p=>p.id===sel[0]):S.perfiles.find(p=>p.id===yo),R=respaldo(todo,sel);
  if(!R.perfiles.length){opcMsg='No hay avance para respaldar todavía.';return vOpc()}
  const nom='home-gym-'+(todo?'telefono':(me?me.nombre:'avance')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+hoy()+'.json';
@@ -705,11 +705,11 @@ async function respaldar(todo,sel){const me=sel?S.perfiles.find(p=>p.id===sel[0]
  if(sel){flash(ok?'✓ Perfil de '+(me?me.nombre:'')+' listo para enviar':'No se pudo compartir');return}
  if(ok){for(const p of R.perfiles)ls.set('ent-resp-'+p.id,Date.now());opcMsg='✓ Respaldo listo: '+R.perfiles.length+' persona'+(R.perfiles.length>1?'s':'')+', '+R.sesiones.length+' sesiones. Guárdalo en Drive o mándalo por WhatsApp.'}else opcMsg='Este navegador no dejó guardar el archivo.';vOpc()}
 function leerRespaldo(file){const r=new FileReader();r.onload=()=>{try{const R=JSON.parse(r.result);if(R.app!=='home-gym'||!Array.isArray(R.perfiles)||!Array.isArray(R.sesiones))throw 0;opcPend=R;opcMsg=''}catch(e){opcPend=null;opcMsg='Ese archivo no es un respaldo de Home Gym.'}vOpc()};r.readAsText(file)}
-async function cargarRespaldo(){const R=opcPend;if(!R)return;
+async function cargarRespaldo(){const R=opcPend;if(!R)return;const vacio=!S.perfiles.length;
  for(const p of R.perfiles){const i=S.perfiles.findIndex(x=>x.id===p.id);if(i>=0)S.perfiles[i]=p;else S.perfiles.push(p)}
  const ids=new Set(S.sesiones.map(s=>s.id));let n=0;for(const s of R.sesiones){if(!ids.has(s.id)){S.sesiones.push(s);n++}else{const i=S.sesiones.findIndex(x=>x.id===s.id);S.sesiones[i]=s}}
  for(const k in R.extra||{})if(/^ent-(retop|modo)-/.test(k))ls.set(k,R.extra[k]);
- if(R.equipo&&R.tipo==='telefono')S.equipo=migEq(R.equipo);
+ if(R.equipo&&(R.tipo==='telefono'||vacio))S.equipo=migEq(R.equipo);
  if(R.pinCfg&&R.pinCfg.admin&&!pinCfg.admin){pinCfg=R.pinCfg;ls.set('ent-pincfg',pinCfg)}
  persist();draft=null;modoPid=null;opcPend=null;opcMsg='✓ Listo: se cargaron '+R.perfiles.map(p=>esc(p.nombre)).join(', ')+' y '+n+' sesiones nuevas.';
  if(db){try{for(const p of R.perfiles)await db.collection('perfiles').doc(p.id).set(p);for(const s of R.sesiones)await db.collection('sesiones').doc(s.id).set(s)}catch(e){}}
@@ -996,7 +996,7 @@ ${camposPerfil(p)}
 }
 
 function vEq(){
- const e=S.equipo,el=$('#v-eq'),L=cargables(+e.olimpica),max=L[L.length-1];
+ const e=S.equipo,el=$('#v-eq'),bMax=Math.max(+e.olimpica||0,+e.preolimpica||0)||20,L=cargables(bMax),max=L[L.length-1];
  const n=(k,l,st)=>`<label class="field"><span>${l}</span><input data-eq="${k}" type="number" step="${st||1}" min="0" inputmode="decimal" value="${esc(e[k])}"></label>`;
  const ck=(k,l)=>`<label class="field chk"><input type="checkbox" data-eq="${k}" ${e[k]?'checked':''}><span>${l}</span></label>`;
  const buy=[];
@@ -1004,15 +1004,15 @@ function vEq(){
  if(!e.banco)buy.push(['Banco plano firme','Permite press de banca, remo apoyado, step-ups y hip thrust. Mientras tanto la app usa press de suelo.']);
  if(kbs().length<2)buy.push(['Una segunda pesa rusa','Con una liviana (6–8 kg) para niños y mayores y una pesada (16–20 kg) para adultos cubren a toda la familia.']);
  buy.push(['Topes/seguros para la barra','Evitan que los discos se corran. Baratos e importantes para la seguridad.']);
- if(max<=100)buy.push(['Un par de discos de 15 o 20 kg (más adelante)','Con lo que tienen la barra olímpica llega a '+kgS(max)+' kg. Un adulto puede superarlo en peso muerto en algunos meses.']);
+ if(max<=100)buy.push(['Un par de discos de 15 o 20 kg (más adelante)','Con lo que tienen la barra llega a '+kgS(max)+' kg. Un adulto puede superarlo en peso muerto en algunos meses.']);
  el.innerHTML=`<div class="head"><h2>Nuestro equipo</h2></div><p class="small">Corrige los valores si no coinciden con lo que tienen; las rutinas y los pesos se ajustan solos.</p>
- <div class="card"><div class="grid2">${n('olimpica','Barra olímpica (kg)',.5)}${n('preolimpica','Barra preolímpica (kg)',.5)}${n('d10','Discos de 10 kg (cantidad)')}${n('d5','Discos de 5 kg (cantidad)')}${n('d25','Discos de 2,5 kg (cantidad)')}${n('d125','Discos de 1,25 kg (cantidad)')}</div>
+ <div class="card"><div class="grid2">${n('olimpica','Barra olímpica (kg; 0 si no tienen)',.5)}${n('preolimpica','Barra preolímpica (kg; 0 si no tienen)',.5)}${n('d10','Discos de 10 kg (cantidad)')}${n('d5','Discos de 5 kg (cantidad)')}${n('d25','Discos de 2,5 kg (cantidad)')}${n('d125','Discos de 1,25 kg (cantidad)')}</div>
  <label class="field"><span>Pesas rusas (kg, separadas por coma)</span><input data-eq="kb" value="${esc(e.kb)}"></label>
  ${ck('dominadas','La jaula tiene barra de dominadas')}${ck('polea','La jaula tiene polea (jalón al pecho y remo bajo)')}${ck('fondos','La jaula tiene agarres para fondos')}${ck('banco','Tenemos banco')}</div>
  <h3 style="font-size:22px;margin-top:18px">Calculadora de discos</h3>
  <div class="grid2"><label class="field"><span>Peso total (kg)</span><input id="ct" inputmode="decimal" value="${esc(calc.kg)}"></label><label class="field"><span>Barra</span><select id="cb"><option value="olimpica" ${calc.b==='olimpica'?'selected':''}>Olímpica (${kgS(e.olimpica)} kg)</option><option value="preolimpica" ${calc.b==='preolimpica'?'selected':''}>Preolímpica (${kgS(e.preolimpica)} kg)</option></select></label></div>
  <div class="barfig"><svg id="barsvg" role="img" aria-label="Barra cargada"></svg></div><p id="ctxt" style="margin:0"></p>
- <p class="small">Máximo posible con sus discos: ${kgS(max)} kg en la olímpica.</p>
+ <p class="small">Máximo posible con sus discos: ${kgS(max)} kg en la barra ${+e.olimpica>=+e.preolimpica?'olímpica':'preolímpica'}.</p>
  <h3 style="font-size:22px;margin-top:18px">Para comprar (en orden de utilidad)</h3><ol class="buy">${buy.map(b=>`<li><b>${b[0]}.</b> ${b[1]}</li>`).join('')}</ol>`;
  drawBar();
 }
@@ -1042,7 +1042,7 @@ function vSheet(){const el=$('#sheet');el.hidden=!menu;if(!menu){el.innerHTML=''
  const it=(k,t,s)=>`<button class="si" data-m="${k}"><b>${t}</b>${s?`<span class="small">${s}</span>`:''}</button>`;
  el.innerHTML=`<button class="sbg" data-cerrar="1" aria-label="Cerrar menú"></button><div class="sbox" role="dialog" aria-label="Menú"><span class="grab" aria-hidden="true"></span>
  ${S.perfiles.length?`<b class="small">Cambiar de persona</b><div class="srow">${S.perfiles.map(p=>`<button class="sp" data-quien="${esc(p.id)}" aria-pressed="${p.id===yo}">${avatar(p)}${esc(p.nombre)}</button>`).join('')}</div>`:''}
- <div class="slist">${me?it('go:yo','Mi perfil','Edad, objetivo, días y limitaciones')+it('miPin','Cambiar mi PIN','4 números para entrar en este teléfono'):''}${it('go:hist','Mi progreso','Pesos, sesiones y meta')}${it('go:opc','Opciones','Respaldar y restaurar tu avance')}
+ <div class="slist">${me?it('go:yo','Mi perfil','Edad, objetivo, días y limitaciones')+it('miPin','Cambiar mi PIN','4 números para entrar en este teléfono'):''}${it('go:hist','Mi progreso','Pesos, sesiones y meta')}${it('go:opc','Opciones','Respaldar y restaurar tu avance')}${admin?'':it('go:eq','Equipo de la casa','Barras, discos y pesas que tienes')}
  ${admin?it('go:admin','Panel de la familia','El registro de todos')+it('go:fam','Personas','Agregar, editar y quitar PIN')+it('go:eq','Equipo de la casa','Barras, discos, pesas rusas y polea')+it('salirAdm','Salir de administrador',''):pinCfg.admin?it('admin','Entrar como administrador','Con el PIN de administrador'):''}</div>
  <button class="scerrar" data-cerrar="1">Cerrar</button></div>`}
 function vPad(){const el=$('#pinpad');el.hidden=!pad;if(!pad){el.innerHTML='';return}
@@ -1072,7 +1072,7 @@ function vAdmin(){const el=$('#v-admin');if(!admin){el.innerHTML='';return}
   return `<button class="apc" data-ver="${esc(p.id)}"><span class="r1">${avatar(p)}<span class="nm"><b>${esc(p.nombre)}</b><span class="small">${rut}</span></span><span class="dots" aria-label="${hh} de ${dias} sesiones esta semana">${Array.from({length:dias},(_,i)=>`<i class="${i<hh?'on':''}"></i>`).join('')}</span></span><span class="bar"><i style="width:${pct}%"></i></span><span class="r3"><span class="small">${ult}</span><b style="color:${ac}">${av}</b></span></button>`}).join('');
  el.innerHTML=`<div class="head"><h2>La familia esta semana</h2></div><div class="kpis"><div><b>${sem.length}</b><span>sesiones</span></div><div><b>${quienes.size} de ${S.perfiles.length}</b><span>entrenaron</span></div><div><b>${S.perfiles.filter(p=>p.etapa==='B').length}</b><span>en Rutina B</span></div></div>${cards||'<div class="empty">Aún no hay personas.</div>'}<p class="small">Toca a una persona para ver su progreso o anotar su sesión.</p><div class="btns"><button class="big" data-go="fam" style="flex:1">+ Agregar persona</button><button data-go="eq" style="flex:1">Equipo de la casa</button></div>`}
 
-function render(){if(!admin&&['fam','eq','admin'].includes(view)){view='hoy';go2('hoy')}chips();vQuien();vSheet();vPad();vHoy();if(view==='admin')vAdmin();if(view==='mus')vMus();if(view==='guia')vGuia();if(view==='hist')vHist();if(view==='fam')vFam();if(view==='eq')vEq();if(view==='opc')vOpc();if(view==='yo')vYo()}
+function render(){if(!admin&&['fam','admin'].includes(view)){view='hoy';go2('hoy')}chips();vQuien();vSheet();vPad();vHoy();if(view==='admin')vAdmin();if(view==='mus')vMus();if(view==='guia')vGuia();if(view==='hist')vHist();if(view==='fam')vFam();if(view==='eq')vEq();if(view==='opc')vOpc();if(view==='yo')vYo()}
 function go2(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'))}
 function go(v){menu=false;view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));render();scrollTo(0,0)}
 
