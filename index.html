@@ -236,6 +236,7 @@ h3.sec{font-size:24px;margin-top:22px}
   <section class="view" id="v-hoy"></section>
   <section class="view" id="v-mus"></section>
   <section class="view" id="v-guia"></section>
+  <section class="view" id="v-dieta"></section>
   <section class="view" id="v-hist"></section>
   <section class="view" id="v-fam"></section>
   <section class="view" id="v-eq"></section>
@@ -268,7 +269,7 @@ body.lock{overflow:hidden}.quien[hidden],.sheet[hidden],.pinpad[hidden],.chips[h
 .timer.on{display:flex}
 .timer b{font-family:Oswald,sans-serif;font-size:22px;font-variant-numeric:tabular-nums}
 .timer button{white-space:nowrap;background:transparent;color:inherit;border-color:rgba(127,127,127,.5);min-height:38px}
-nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:4}
+nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:4}
 nav.tabs button{border:0;border-radius:0;min-height:62px;font-size:12px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;padding:0 2px}
 nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
 nav.tabs button[aria-current=page]{color:var(--red)}
@@ -280,6 +281,7 @@ nav.tabs button[aria-current=page]{color:var(--red)}
   <button data-v="ini" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>Inicio</button>
   <button data-v="hoy"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Hoy</button>
   <button data-v="hist"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Progreso</button>
+  <button data-v="dieta"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1-3 4-3 8h3"/></svg>Dieta</button>
   <button data-v="guia"><svg viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg>Guía</button>
 </nav>
 
@@ -340,6 +342,8 @@ nav.tabs button[aria-current=page]{color:var(--red)}
 .ruts{display:flex;flex-direction:column;gap:8px}
 .rut{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:12px 14px}.rut>div{flex:1;display:flex;flex-direction:column;min-width:0}.rut .ri{font-size:24px}.rut.on{border-color:var(--g)}.rut.lock b{color:var(--mut)}
 .tagok{font-size:12px;font-weight:700;color:var(--g);white-space:nowrap}
+.dprox{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 14px}.dprox svg{width:96px;height:96px}.dprox h2{margin:4px 0 0}.dprox p{margin:0}.dtag{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+nav.tabs button{font-size:11px}
 </style>
 
 <script>
@@ -1304,7 +1308,7 @@ function vAdmin(){const el=$('#v-admin');if(!admin){el.innerHTML='';return}
   return `<button class="apc" data-ver="${esc(p.id)}"><span class="r1">${avatar(p)}<span class="nm"><b>${esc(p.nombre)}</b><span class="small">${rut}</span></span><span class="dots" aria-label="${hh} de ${dias} sesiones esta semana">${Array.from({length:dias},(_,i)=>`<i class="${i<hh?'on':''}"></i>`).join('')}</span></span><span class="bar"><i style="width:${pct}%"></i></span><span class="r3"><span class="small">${ult}</span><b style="color:${ac}">${av}</b></span></button>`}).join('');
  el.innerHTML=`<div class="head"><h2>La familia esta semana</h2></div><div class="kpis"><div><b>${sem.length}</b><span>sesiones</span></div><div><b>${quienes.size} de ${S.perfiles.length}</b><span>entrenaron</span></div><div><b>${S.perfiles.filter(p=>p.etapa==='B').length}</b><span>en Rutina Avanzada</span></div></div>${cards||'<div class="empty">Aún no hay personas.</div>'}<p class="small">Toca a una persona para ver su progreso o anotar su sesión.</p><div class="btns"><button class="big" data-go="fam" style="flex:1">+ Agregar persona</button><button data-go="eq" style="flex:1">Equipo de la casa</button></div>`}
 
-function render(){if(!admin&&['fam','admin'].includes(view)){view='ini';go2('ini')}quizAuto();chips();vQuien();vQuiz();if(view==='ini')vIni();vSheet();vPad();vHoy();if(view==='admin')vAdmin();if(view==='mus')vMus();if(view==='guia')vGuia();if(view==='hist')vHist();if(view==='fam')vFam();if(view==='eq')vEq();if(view==='opc')vOpc();if(view==='yo')vYo()}
+function render(){if(!admin&&['fam','admin'].includes(view)){view='ini';go2('ini')}quizAuto();chips();vQuien();vQuiz();if(view==='ini')vIni();vSheet();vPad();vHoy();if(view==='admin')vAdmin();if(view==='mus')vMus();if(view==='guia')vGuia();if(view==='dieta')vDieta();if(view==='hist')vHist();if(view==='fam')vFam();if(view==='eq')vEq();if(view==='opc')vOpc();if(view==='yo')vYo()}
 function go2(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'))}
 function go(v){menu=false;view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));render();scrollTo(0,0)}
 
@@ -1602,6 +1606,8 @@ function vIni(){const el=$('#v-ini');if(!el)return;const p=perfil();
  ${rutinas}${wmet.replace(/<div class="wmeta"><div><b>Rutina Avanzada<\/b>.*?<\/i><\/div><\/div>/,'').replace(/<div class="card wmetas"><b class="small">TUS METAS<\/b><\/div>/,'')}`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-qstart]');if(!b)return;const p=perfil();if(!p)return;qz={pid:p.id,i:0,a:qPre(p)};render()},true);
 
+function vDieta(){const el=$('#v-dieta');if(!el)return;const F=[['🧊','Con lo que tienes en el refri','Anotas lo que hay y te sugerimos qué preparar.'],['🛒','Lista de compras semanal','Lo que conviene comprar para la semana según tu objetivo.'],['🍽️','Porciones a tu medida','Cuánta proteína, verdura y carbohidrato en cada comida.']];
+ el.innerHTML=`<div class="dprox"><span class="dtag">PRÓXIMAMENTE</span>${pesiSVG('feliz')}<h2>Dieta en construcción</h2><p class="small">Estamos preparando esta sección. Muy pronto vas a poder:</p></div><div class="ruts">${F.map(([i,t,d])=>`<div class="rut"><span class="ri" aria-hidden="true">${i}</span><div><b>${t}</b><span class="small">${d}</span></div></div>`).join('')}</div>`}
 render();
 setTimeout(conectar,0);
 }
