@@ -350,6 +350,7 @@ nav.tabs button{font-size:11px}
 .ptab table{width:100%;border-collapse:collapse;margin-top:6px}.ptab td{padding:4px 0;border-top:1px solid var(--line,#e5e5e5)}.ptab td.small{text-align:right}.pchk{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}.pchk input{width:22px;height:22px;margin:0}
 .fzr{display:grid;grid-template-columns:48px 1fr 1fr 44px;gap:6px 8px;align-items:end;padding:10px 0;border-top:1px solid var(--line,#e5e5e5)}.fzr .fzn{grid-column:2/4}.fzr .fzx{width:44px}.fz3{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fz3 input{width:100%;min-width:0}.fzo{grid-column:1/-1}.fzs{width:48px;height:44px;padding:0;font-size:24px;line-height:1}.fzr label{display:flex;flex-direction:column;gap:2px;margin:0}.fzr select,.fzr input{width:100%;min-width:0;margin:0}.fzh{margin-bottom:2px}.fzyo{display:flex;flex-direction:column;padding:8px 0}.fzr button{padding:0;min-height:40px}
 .estl{list-style:none;padding:0;margin:4px 0 0}.estl li{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:1px solid var(--line,#e5e5e5)}.estl li:first-child{border-top:0}
+.agua{padding:12px 14px}.vasos{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 6px;align-items:center}.vaso{width:23px;height:34px;min-height:0;padding:0;border:2px solid #7fb3e0;border-top-width:1px;border-radius:3px 3px 8px 8px;background:transparent}.vaso.ok{background:linear-gradient(#cfe6f8,#5aa5e6);border-color:#5aa5e6}.vmas{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;font-size:18px;line-height:1}
 .sday{padding:12px 14px}.sday h4{margin:0 0 6px;font-size:15px}.sit{display:flex;width:100%;gap:8px;align-items:center;text-align:left;background:none;border:0;padding:6px 0;min-height:40px;color:inherit;font:inherit}.sit .small{min-width:72px}.sit[aria-expanded=true] b{color:var(--acc,#d33)}
 .plato{display:block;width:min(200px,60vw);margin:6px auto 10px}.plato text{font-size:13px;font-weight:700;fill:#fff;text-anchor:middle}
 .pl0{fill:var(--line)}.plV{fill:#1f7a46}.plP{fill:#b4442c}.plC{fill:#b07800}.plG{fill:#e0a100;stroke:var(--card);stroke-width:3}
@@ -731,7 +732,18 @@ function itemDe(p,x,dl){const sg=sugerido(p,x.id,x.reps);let kg=sg.kg,why=sg.why
 function nuevoDraft(p,r,m){
  if(m==='zona'){const zs=ls.get('ent-zona',null);if(zs&&ZONAS[zs.z]&&ZONAS[zs.z].r)return {v:3,modo:'zona',dl:false,perfilId:p.id,rutina:ZONAS[zs.z].n,zona:zs.z,fecha:hoy(),items:zonaItems(p,zs.z,zs.lv).map(x=>itemDe(p,x,false))};m='jaula'}
  const cyq=ciclo(p),dl=cyq.s===cyq.L,L=m==='casa'?planCasa(p):plan(p)[r];return {v:3,modo:m,dl,perfilId:p.id,rutina:m==='casa'?'Casa':r,fecha:hoy(),items:L.map(x=>itemDe(p,x,dl))}}
-function vHoy(){
+/* Registro de vasos de agua (por persona y día) */
+function aguaMeta(p){const pp=planPers(p),e=+p.edad||30;let m=pp?pp.agua:e<9?5:e<14?6:p.sexo==='m'?7:8;
+ if(S.sesiones.some(x=>x.perfilId===p.id&&new Date(x.ts).toDateString()===new Date().toDateString()))m+=2;return m}
+function aguaHoy(p){return (ls.get('ent-agua-'+p.id,{})||{})[hoy()]||0}
+function aguaSet(p,n){const o=ls.get('ent-agua-'+p.id,{})||{},k=Object.keys(o).sort();k.slice(0,Math.max(0,k.length-60)).forEach(x=>delete o[x]);o[hoy()]=Math.max(0,Math.min(30,n));ls.set('ent-agua-'+p.id,o)}
+function aguaHTML(p){const n=aguaHoy(p),m=aguaMeta(p),T=Math.max(m,n);
+ return `<div class="card agua"><div class="row2"><b>💧 Agua hoy</b><span class="small">${n} de ${m} vasos${n>=m?' ✓':''} · ${fN(Math.round(n*.25*10)/10)} L</span></div>
+ <div class="vasos">${Array.from({length:T},(_,i)=>`<button class="vaso${i<n?' ok':''}" data-agua="${i+1===n?i:i+1}" aria-label="${i<n?'Vaso '+(i+1)+' tomado':'Marcar vaso '+(i+1)}"></button>`).join('')}<button class="vmas" data-agua="${n+1}" aria-label="Sumar un vaso">＋</button></div>
+ <span class="small">Vaso de 250 cc. Té, café y leche también cuentan.</span></div>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-agua]');if(!b||!b.closest('#v-hoy'))return;const p=perfil();if(!p)return;ev.stopPropagation();aguaSet(p,+b.dataset.agua);const c=$('#v-hoy .agua');if(c)c.outerHTML=aguaHTML(p)},true);
+function vHoy(){vHoy0();const el=$('#v-hoy'),p=perfil();if(!el||!p||el.querySelector('.agua'))return;const h=el.querySelector(':scope>.hero')||el.querySelector('.head,.avance,.note');const w=document.createElement('div');w.innerHTML=aguaHTML(p);const c=w.firstChild;if(h)h.after(c);else el.prepend(c)}
+function vHoy0(){
  const el=$('#v-hoy'),p=perfil();
  if(!p){el.innerHTML=admin?`<div class="empty"><h2 style="font-size:28px;color:var(--ink)">Primero, la familia</h2><p>Crea un perfil por persona con su edad y objetivo. La app arma las rutinas sola.</p><button class="big" data-go="fam">Agregar la primera persona</button></div>`
   :`<div class="empty"><h2 style="font-size:28px;color:var(--ink)">Bienvenido a Home Gym</h2><p>Tu entrenador personal en el celular. Crea tu perfil y la app arma tu rutina según tu edad y objetivo.</p><button class="big" data-go="yo">Crear mi perfil</button><button data-go="opc" style="width:100%;margin-top:10px">Tengo un respaldo o me mandaron mi perfil</button><p class="small" style="margin-top:18px">¿Este celular lo usa toda la familia y tú la administras? <button class="small" data-admin="1">Configurar como administrador</button></p></div>`;return}
