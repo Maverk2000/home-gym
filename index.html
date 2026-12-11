@@ -364,6 +364,10 @@ nav.tabs button{font-size:11px}
 .ttl{font-size:28px;margin:16px 0 8px}
 .gaccs{display:flex;flex-direction:column;gap:8px}
 .gacc{background:var(--card);border-radius:14px;padding:0 14px}.gacc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px;font-weight:600;font-size:16px}.gacc>summary::-webkit-details-marker{display:none}.gacc>summary::after{content:'›';margin-left:auto;font-size:22px;color:var(--mut);transition:transform .2s}.gacc[open]>summary::after{transform:rotate(90deg)}.gacc>p{margin:0 0 14px;font-size:15px}.gacc .tblw,.gacc table{margin-bottom:10px}.gacc.gmas{margin:16px 0}
+.pfec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;color:var(--mut);font-size:15px}.pfec input{border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink,inherit);padding:4px 0;min-height:36px;text-align:right;width:auto}
+.pbig{display:flex;align-items:baseline;justify-content:center;gap:8px;background:#fff;border:2px solid var(--line,#ddd);border-radius:16px;padding:10px 16px;margin:4px 0 6px}.pbig:focus-within{border-color:var(--red)}.pbig input{border:0;outline:0;background:transparent;font-size:46px;font-weight:800;text-align:right;width:4ch;padding:0;min-height:0;font-family:inherit}.pbig b{font-size:22px;color:var(--mut)}
+.pdx[hidden]{display:none}.pbig input::placeholder{color:#cdd2da;font-weight:700}.pult{text-align:center;margin:0 0 6px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pdat{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line,#e5e5e5);padding-top:10px;margin-top:6px}.pdl{display:flex;gap:22px}.pdl div{display:flex;flex-direction:column}.pdl span{font-size:13px;color:var(--mut)}.pdl b{font-size:18px}
 .anot>summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center}.anot>summary::-webkit-details-marker{display:none}.anot[open]>summary{margin-bottom:6px}
 .perss{display:flex;flex-direction:column;gap:10px}
 .pers{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.pr1{display:flex;align-items:center;gap:10px}.pr1 .av{width:42px;height:42px;font-size:18px;flex:none}.pnm{display:flex;flex-direction:column;min-width:0}
@@ -741,6 +745,7 @@ function itemDe(p,x,dl){const sg=sugerido(p,x.id,x.reps);let kg=sg.kg,why=sg.why
 function nuevoDraft(p,r,m){
  if(m==='zona'){const zs=ls.get('ent-zona',null);if(zs&&ZONAS[zs.z]&&ZONAS[zs.z].r)return {v:3,modo:'zona',dl:false,perfilId:p.id,rutina:ZONAS[zs.z].n,zona:zs.z,fecha:hoy(),items:zonaItems(p,zs.z,zs.lv).map(x=>itemDe(p,x,false))};m='jaula'}
  const cyq=ciclo(p),dl=cyq.s===cyq.L,L=m==='casa'?planCasa(p):plan(p)[r];return {v:3,modo:m,dl,perfilId:p.id,rutina:m==='casa'?'Casa':r,fecha:hoy(),items:L.map(x=>itemDe(p,x,dl))}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-medit]');if(!b)return;const x=b.closest('form').querySelector('.pdx');x.hidden=!x.hidden;b.setAttribute('aria-expanded',!x.hidden);if(!x.hidden)x.querySelector('input').focus()});
 /* Registro de vasos de agua (por persona y día) */
 function aguaMeta(p){const pp=planPers(p),e=+p.edad||30;let m=pp?pp.agua:e<9?5:e<14?6:p.sexo==='m'?7:8;
  if(S.sesiones.some(x=>x.perfilId===p.id&&new Date(x.ts).toDateString()===new Date().toDateString()))m+=2;return m}
@@ -1245,10 +1250,13 @@ function vCuerpo(el,p,tabs){
   <p class="small" style="font-size:15px;margin:0 0 8px">Desde el inicio ${txt(d)}${W.length>1?'; en el último registro '+txt(l):''}.</p>`}
  const opts=MED.filter(([k])=>M.some(m=>m[k]));if(opts.length&&!opts.some(([k])=>k===medSel))medSel=opts[0][0];
  el.innerHTML=`${tabs}${hero}${cartaNutri(p,M)}
- <details class="card anot"${W.length&&!u.peso?'':' open'}><summary><b>＋ Anotar peso y medidas</b></summary><form id="medf"><p class="small" style="margin:0 0 6px">Solo el peso es necesario. Las medidas en centímetros, con una huincha.</p>
- <div class="grid2"><label class="field"><span>Fecha</span><input name="f" type="date" required max="${hoyF}" value="${hoyF}"></label><label class="field"><span>Peso (kg)</span><input name="peso" inputmode="decimal" placeholder="ej. 78,5" value="${u.peso?fN(u.peso):''}"></label></div>
- <div class="grid2"><label class="field"><span>Estatura (cm)</span><input name="talla" inputmode="decimal" placeholder="ej. 172" value="${(u.talla||tallaU)?fN(u.talla||tallaU):''}"></label><label class="field"><span>Meta de peso (kg, opcional)</span><input name="metaPeso" inputmode="decimal" placeholder="—" value="${p.metaPeso?fN(p.metaPeso):''}"></label></div>
- <details class="tips"><summary>Medidas (opcional)</summary><div class="grid2">${MED.map(([k,n])=>`<label class="field"><span>${n} (cm)</span><input name="${k}" inputmode="decimal" value="${u[k]?fN(u[k]):''}"></label>`).join('')}</div><p class="small">Cintura a la altura del ombligo; brazo y muslo en la parte más gruesa, siempre del mismo lado.</p></details>
+ <details class="card anot"${W.length&&!u.peso?'':' open'}><summary><b>＋ Anotar peso y medidas</b></summary><form id="medf">${(()=>{const ta=u.talla||tallaU,mp=p.metaPeso,ult=W.length?W[W.length-1].peso:null;return `
+ <label class="pfec"><span>Fecha</span><input name="f" type="date" required max="${hoyF}" value="${hoyF}"></label>
+ <label class="pbig"><span class="vh">Peso en kilos</span><input name="peso" inputmode="decimal" autocomplete="off" placeholder="${ult?fN(ult):'0,0'}" value="${u.peso?fN(u.peso):''}"><b>kg</b></label>
+ ${ult&&!u.peso?`<p class="small pult">Último: ${fN(ult)} kg el ${fmtF(W[W.length-1].f)}</p>`:''}
+ <div class="pdat"><div class="pdl"><div><span>Estatura</span><b>${ta?fN(ta)+' cm':'—'}</b></div><div><span>Meta</span><b>${mp?fN(mp)+' kg':'—'}</b></div></div><button type="button" class="small" data-medit aria-expanded="${!ta}">${ta?'Editar':'Completar'}</button></div>
+ <div class="grid2 pdx"${ta?' hidden':''}><label class="field"><span>Estatura (cm)</span><input name="talla" inputmode="decimal" placeholder="ej. 172" value="${ta?fN(ta):''}"></label><label class="field"><span>Meta de peso (kg)</span><input name="metaPeso" inputmode="decimal" placeholder="opcional" value="${mp?fN(mp):''}"></label></div>`})()}
+ <details class="tips"><summary>Medidas con huincha (opcional)</summary><div class="grid2">${MED.map(([k,n])=>`<label class="field"><span>${n} (cm)</span><input name="${k}" inputmode="decimal" value="${u[k]?fN(u[k]):''}"></label>`).join('')}</div><p class="small">Cintura a la altura del ombligo; brazo y muslo en la parte más gruesa, siempre del mismo lado.</p></details>
  <button class="big" type="submit">Guardar</button></form></details>
  ${W.length?`<h3 class="sec">Peso (kg)</h3><div class="fig"><svg id="chW" role="img" aria-label="Gráfico del peso en el tiempo"></svg></div>`:'<div class="empty">Anota tu peso de hoy para empezar el gráfico. Lo ideal es una vez por semana.</div>'}
  ${W.length>1||opts.length||M.length?'<details class="gacc gmas"><summary>Más gráficos y registros</summary>':''}
