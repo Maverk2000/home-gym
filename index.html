@@ -368,6 +368,10 @@ nav.tabs button{font-size:11px}
 .pbig{display:flex;align-items:baseline;justify-content:center;gap:8px;background:#fff;border:2px solid var(--line,#ddd);border-radius:16px;padding:10px 16px;margin:4px 0 6px}.pbig:focus-within{border-color:var(--red)}.pbig input{border:0;outline:0;background:transparent;font-size:46px;font-weight:800;text-align:right;width:4ch;padding:0;min-height:0;font-family:inherit}.pbig b{font-size:22px;color:var(--mut)}
 .pdx[hidden]{display:none}.pbig input::placeholder{color:#cdd2da;font-weight:700}.pult{text-align:center;margin:0 0 6px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pdat{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line,#e5e5e5);padding-top:10px;margin-top:6px}.pdl{display:flex;gap:22px}.pdl div{display:flex;flex-direction:column}.pdl span{font-size:13px;color:var(--mut)}.pdl b{font-size:18px}
+.mfig{display:grid;grid-template-columns:1fr 182px;gap:0;align-items:start;margin-top:6px}.mcol{display:grid;grid-template-rows:repeat(5,62px)}.mrow{display:flex;flex-direction:column;justify-content:center;gap:2px}.mrow>span:first-child{font-size:13px;color:var(--mut)}
+.minp{display:flex;align-items:center;gap:6px}.minp input{width:100%;min-width:0;min-height:38px;padding:6px 10px}.minp i{font-style:normal;font-size:13px;color:var(--mut)}
+.msvg{width:182px;height:310px;display:block}.msvg .mb,.msvg .ml{stroke:#E8A400}.msvg .md{fill:#E8A400}.msvg .ml{opacity:.75}
+.mfig:has(input[name=pecho]:focus) .b-pecho{stroke:var(--red);opacity:1;stroke-width:3}.mfig:has(input[name=pecho]:focus) .md .b-pecho{fill:var(--red);stroke:none}.mfig:has(input[name=brazo]:focus) .b-brazo{stroke:var(--red);opacity:1;stroke-width:3}.mfig:has(input[name=brazo]:focus) .md .b-brazo{fill:var(--red);stroke:none}.mfig:has(input[name=cintura]:focus) .b-cintura{stroke:var(--red);opacity:1;stroke-width:3}.mfig:has(input[name=cintura]:focus) .md .b-cintura{fill:var(--red);stroke:none}.mfig:has(input[name=cadera]:focus) .b-cadera{stroke:var(--red);opacity:1;stroke-width:3}.mfig:has(input[name=cadera]:focus) .md .b-cadera{fill:var(--red);stroke:none}.mfig:has(input[name=muslo]:focus) .b-muslo{stroke:var(--red);opacity:1;stroke-width:3}.mfig:has(input[name=muslo]:focus) .md .b-muslo{fill:var(--red);stroke:none}
 .anot>summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center}.anot>summary::-webkit-details-marker{display:none}.anot[open]>summary{margin-bottom:6px}
 .perss{display:flex;flex-direction:column;gap:10px}
 .pers{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.pr1{display:flex;align-items:center;gap:10px}.pr1 .av{width:42px;height:42px;font-size:18px;flex:none}.pnm{display:flex;flex-direction:column;min-width:0}
@@ -1238,6 +1242,23 @@ function widget(p,modo){const ss=S.sesiones.filter(s=>s.perfilId===p.id),dias=+p
  ${!p.metaPeso&&+p.edad>=18?`<button class="lnk" data-ht="cuerpo" data-v2="hist" style="align-self:flex-start">+ Ponerme una meta de peso</button>`:''}</div>`:'';
  return [wHtml,mHtml]}
 
+const MEDSVG=`<svg class="msvg" viewBox="0 0 200 340" aria-hidden="true"><g stroke="#1d2530" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M122 42 L138 42 L141 60 L119 60 Z" fill="#8cc6e3"/>
+<path d="M84 64 Q72 80 72 108 L75 132 L89 132 L91 108 Q95 88 98 72 Z" fill="#9FD4EE"/><path d="M176 64 Q188 80 188 108 L185 132 L171 132 L169 108 Q165 88 162 72 Z" fill="#9FD4EE"/>
+<path d="M75 130 L71 166 L85 168 L89 130 Z" fill="#9FD4EE"/><path d="M185 130 L189 166 L175 168 L171 130 Z" fill="#9FD4EE"/>
+<rect x="70" y="158" width="16" height="9" rx="2" fill="#D4241C"/><rect x="174" y="158" width="16" height="9" rx="2" fill="#D4241C"/>
+<ellipse cx="77" cy="177" rx="7" ry="10" fill="#9FD4EE"/><ellipse cx="183" cy="177" rx="7" ry="10" fill="#9FD4EE"/>
+<path d="M98 60 Q130 52 162 60 L168 78 Q166 112 157 140 L155 154 L105 154 L103 140 Q94 112 92 78 Z" fill="#9FD4EE"/>
+<circle cx="95" cy="72" r="12" fill="#9FD4EE"/><circle cx="165" cy="72" r="12" fill="#9FD4EE"/>
+<path d="M103 152 L157 152 L161 192 L159 298 L136 300 L131 204 L129 204 L124 300 L101 298 L99 192 Z" fill="#3D4452"/>
+<path d="M103 151 L157 151 L157.5 160 L102.5 160 Z" fill="#2f3541"/><path d="M101 288 L124 290 L124 300 L101 298 Z M136 290 L159 288 L159 298 L136 300 Z" fill="#2f3541"/>
+<ellipse cx="112" cy="311" rx="14" ry="7" fill="#9FD4EE"/><ellipse cx="148" cy="311" rx="14" ry="7" fill="#9FD4EE"/>
+<ellipse cx="130" cy="26" rx="17" ry="20" fill="#9FD4EE"/></g>
+<g fill="none" stroke="#1d2530" stroke-width="1.4" opacity=".55" stroke-linecap="round"><path d="M108 90 Q119 101 130 94 Q141 101 152 90"/><path d="M130 100 V146 M119 112 H141 M120 124 H140 M121 136 H139"/><path d="M130 204 V212"/></g>
+<g class="mb" fill="none" stroke-width="2.4" stroke-dasharray="4 3">
+<ellipse class="b-pecho" cx="130" cy="88" rx="39" ry="5"/><ellipse class="b-brazo" cx="82" cy="100" rx="12" ry="3.5"/><ellipse class="b-cintura" cx="130" cy="132" rx="31" ry="4.5"/><ellipse class="b-cadera" cx="130" cy="174" rx="32" ry="5"/><ellipse class="b-muslo" cx="115" cy="214" rx="16" ry="4"/></g>
+<g class="ml" fill="none" stroke-width="1.6"><path class="b-pecho" d="M0 45 L60 45 L91 86"/><path class="b-brazo" d="M0 113 L70 100"/><path class="b-cintura" d="M0 181 L60 181 L99 134"/><path class="b-cadera" d="M0 249 L60 249 L98 176"/><path class="b-muslo" d="M0 317 L60 317 L99 216"/></g>
+<g class="md"><circle class="b-pecho" cx="91" cy="86" r="3"/><circle class="b-brazo" cx="70" cy="100" r="3"/><circle class="b-cintura" cx="99" cy="134" r="3"/><circle class="b-cadera" cx="98" cy="176" r="3"/><circle class="b-muslo" cx="99" cy="216" r="3"/></g></svg>`;
 const MED=[['cintura','Cintura'],['cadera','Cadera'],['pecho','Pecho'],['brazo','Brazo'],['muslo','Muslo']];
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?Math.round(n*10)/10:null};
 const fN=(n,d=1)=>(Math.round(n*10**d)/10**d).toLocaleString('es-CL',{maximumFractionDigits:d});
@@ -1256,7 +1277,9 @@ function vCuerpo(el,p,tabs){
  ${ult&&!u.peso?`<p class="small pult">Último: ${fN(ult)} kg el ${fmtF(W[W.length-1].f)}</p>`:''}
  <div class="pdat"><div class="pdl"><div><span>Estatura</span><b>${ta?fN(ta)+' cm':'—'}</b></div><div><span>Meta</span><b>${mp?fN(mp)+' kg':'—'}</b></div></div><button type="button" class="small" data-medit aria-expanded="${!ta}">${ta?'Editar':'Completar'}</button></div>
  <div class="grid2 pdx"${ta?' hidden':''}><label class="field"><span>Estatura (cm)</span><input name="talla" inputmode="decimal" placeholder="ej. 172" value="${ta?fN(ta):''}"></label><label class="field"><span>Meta de peso (kg)</span><input name="metaPeso" inputmode="decimal" placeholder="opcional" value="${mp?fN(mp):''}"></label></div>`})()}
- <details class="tips"><summary>Medidas con huincha (opcional)</summary><div class="grid2">${MED.map(([k,n])=>`<label class="field"><span>${n} (cm)</span><input name="${k}" inputmode="decimal" value="${u[k]?fN(u[k]):''}"></label>`).join('')}</div><p class="small">Cintura a la altura del ombligo; brazo y muslo en la parte más gruesa, siempre del mismo lado.</p></details>
+ <details class="tips"><summary>Medidas con huincha (opcional)</summary><div class="mfig">
+ <div class="mcol">${[['pecho','Pecho'],['brazo','Brazo'],['cintura','Cintura'],['cadera','Cadera'],['muslo','Muslo']].map(([k,n])=>`<label class="mrow"><span>${n}</span><span class="minp"><input name="${k}" inputmode="decimal" placeholder="—" value="${u[k]?fN(u[k]):''}"><i>cm</i></span></label>`).join('')}</div>
+ ${MEDSVG}</div><p class="small">Pecho a la altura de las tetillas; cintura a la altura del ombligo; cadera en la parte más ancha. Brazo y muslo en la parte más gruesa, siempre del mismo lado. La huincha firme, sin apretar.</p></details>
  <button class="big" type="submit">Guardar</button></form></details>
  ${W.length?`<h3 class="sec">Peso (kg)</h3><div class="fig"><svg id="chW" role="img" aria-label="Gráfico del peso en el tiempo"></svg></div>`:'<div class="empty">Anota tu peso de hoy para empezar el gráfico. Lo ideal es una vez por semana.</div>'}
  ${W.length>1||opts.length||M.length?'<details class="gacc gmas"><summary>Más gráficos y registros</summary>':''}
